@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern 5: Constraint problems (N-Queens) · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><nav class="primary-nav" aria-label="Handbook navigation"><a href="index.html">Home</a><a href="read.html" aria-current="location">Read the handbook</a><a href="courses.html">Study tracks</a><a href="practice.html">Practice</a></nav><details class="chapter-menu"><summary>Chapters</summary><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><ul><li><a href="read-extra-1.html">How to use this handbook</a></li></ul></div><div class="part-nav"><ul><li><a href="read-0.html">Foundations</a></li></ul></div><div class="part-nav"><ul><li><a href="read-1.html">Two Pointers</a></li></ul></div><div class="part-nav"><ul><li><a href="read-2.html">Sliding Window · When to use it</a></li><li><a href="read-2-2.html">Sliding Window · Variant 2: Longest valid window</a></li></ul></div><div class="part-nav"><ul><li><a href="read-3.html">Prefix Sum and Difference Array</a></li></ul></div><div class="part-nav"><ul><li><a href="read-4.html">Binary Search</a></li></ul></div><div class="part-nav"><ul><li><a href="read-5.html">Linked Lists</a></li></ul></div><div class="part-nav"><ul><li><a href="read-6.html">Stacks and Queues · When to use it</a></li><li><a href="read-6-2.html">Stacks and Queues · The monotonic deque: sliding window maximum</a></li></ul></div><div class="part-nav"><ul><li><a href="read-7.html">Hashing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-8.html">Heaps and Priority Queues · When to use it</a></li><li><a href="read-8-2.html">Heaps and Priority Queues · Pattern 6: Dijkstra preview</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-11.html">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><ul><li><a href="read-9.html">Trees · When to use it</a></li><li><a href="read-9-2.html">Trees · Level-order (BFS)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-10.html">Backtracking · When to use it</a></li><li><a href="read-10-2.html" aria-current="page">Backtracking · Pattern 5: Constraint problems (N-Queens)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-11.html">Graphs · When to use it</a></li><li><a href="read-11-2.html">Graphs · Pattern 4: Topological sort</a></li><li><a href="read-11-3.html">Graphs · Pattern 8: Bipartite check (two-coloring)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-12.html">Dynamic Programming · When to use it</a></li><li><a href="read-12-2.html">Dynamic Programming · 2D DP on grids</a></li><li><a href="read-12-3.html">Dynamic Programming · Tree DP</a></li></ul></div><div class="part-nav"><ul><li><a href="read-13.html">Greedy Algorithms</a></li></ul></div><div class="part-nav"><ul><li><a href="read-14.html">Tries (Prefix Trees)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-15.html">Bit Manipulation</a></li></ul></div><div class="part-nav"><ul><li><a href="read-16.html">A few more tools worth knowing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-20.html">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></details></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Pattern 5: Constraint problems (N-Queens)</h1><p>Chapter 10 · 2 of 2</p>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p class="mode-link"><a href="lesson-10.html">Open the guided lesson</a></p><h3 id="section-1">Pattern 5: Constraint problems (N-Queens)</h3>
+<p>Track attacked columns and diagonals in sets so each validity check is O(1). Cells on the same diagonal share <code>r - c</code>; on the same anti-diagonal they share <code>r + c</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">solve_n_queens</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">res</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">d1</span><span class="p">,</span> <span class="n">d2</span><span class="p">,</span> <span class="n">board</span> <span class="o">=</span> <span class="p">[],</span> <span class="nb">set</span><span class="p">(),</span> <span class="nb">set</span><span class="p">(),</span> <span class="nb">set</span><span class="p">(),</span> <span class="p">[]</span>
+    <span class="k">def</span> <span class="nf">bt</span><span class="p">(</span><span class="n">r</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="s1">'.'</span> <span class="o">*</span> <span class="n">c</span> <span class="o">+</span> <span class="s1">'Q'</span> <span class="o">+</span> <span class="s1">'.'</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">c</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">board</span><span class="p">])</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cols</span> <span class="ow">or</span> <span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">d1</span> <span class="ow">or</span> <span class="p">(</span><span class="n">r</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">d2</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">cols</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">c</span><span class="p">);</span> <span class="n">d1</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="n">c</span><span class="p">);</span> <span class="n">d2</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">r</span> <span class="o">+</span> <span class="n">c</span><span class="p">);</span> <span class="n">board</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+            <span class="n">bt</span><span class="p">(</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">cols</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">c</span><span class="p">);</span> <span class="n">d1</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="n">c</span><span class="p">);</span> <span class="n">d2</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">r</span> <span class="o">+</span> <span class="n">c</span><span class="p">);</span> <span class="n">board</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="n">bt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<h3 id="section-2">Pattern 6: String partitioning</h3>
+<p>Palindrome partitioning, restore IP addresses, word break II: at each step choose where the next piece ends.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">partition</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">res</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">def</span> <span class="nf">bt</span><span class="p">(</span><span class="n">start</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">[:]);</span> <span class="k">return</span>
+        <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">piece</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">piece</span> <span class="o">==</span> <span class="n">piece</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>               <span class="c1"># prune: only palindromic pieces</span>
+                <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">piece</span><span class="p">)</span>
+                <span class="n">bt</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+                <span class="n">path</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="n">bt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<h3 id="section-3">Complexity</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Number of leaves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subsets</td>
+<td>2^n</td>
+</tr>
+<tr>
+<td>Permutations</td>
+<td>n!</td>
+</tr>
+<tr>
+<td>Combinations C(n, k)</td>
+<td>n! / (k!(n-k)!)</td>
+</tr>
+<tr>
+<td>N-Queens</td>
+<td>far fewer than n^n thanks to pruning</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multiply by the work done per leaf (usually copying a path, O(n)).</p>
+<h3 id="section-4">Backtracking versus dynamic programming</h3>
+<p>If the problem asks for <strong>all solutions</strong>, backtracking is required. If it only asks for a <strong>count or best value</strong> and subproblems repeat, add memoization or switch to DP (Chapter 12). Warning sign: your recursion has parameters that repeat across branches.</p>
+<h3 id="section-5">Pitfalls</h3>
+<ul>
+<li>Appending <code>path</code> instead of <code>path[:]</code> (every result ends up the same list).</li>
+<li>Forgetting the undo step, or undoing in the wrong order.</li>
+<li>Not pruning: add early exits as soon as a branch cannot succeed (sorted candidates exceeding the target, constraint violation).</li>
+<li>Duplicate handling: sort first, and use <code>i &gt; start</code>, not <code>i &gt; 0</code>.</li>
+</ul>
+<h3 id="section-6">Practice</h3>
+<p>Subsets (I, II), Permutations (I, II), Combinations, Combination Sum (I, II, III), Letter Combinations of a Phone Number, Generate Parentheses, Palindrome Partitioning, Word Search, N-Queens, Sudoku Solver, Restore IP Addresses.</p>
+<hr/>
+<nav class="reading-next" aria-label="Continue reading"><a rel="prev" href="read-10.html">← Backtracking · When to use it</a><a rel="next" href="read-11.html">Graphs · When to use it →</a></nav>
+</main></div>
+<script type="application/json" id="visual-data">{}</script><script src="diagrams.js"></script></body></html>

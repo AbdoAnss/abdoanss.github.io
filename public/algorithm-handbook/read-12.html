@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Programming · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><nav class="primary-nav" aria-label="Handbook navigation"><a href="index.html">Home</a><a href="read.html" aria-current="location">Read the handbook</a><a href="courses.html">Study tracks</a><a href="practice.html">Practice</a></nav><details class="chapter-menu"><summary>Chapters</summary><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><ul><li><a href="read-extra-1.html">How to use this handbook</a></li></ul></div><div class="part-nav"><ul><li><a href="read-0.html">Foundations</a></li></ul></div><div class="part-nav"><ul><li><a href="read-1.html">Two Pointers</a></li></ul></div><div class="part-nav"><ul><li><a href="read-2.html">Sliding Window · When to use it</a></li><li><a href="read-2-2.html">Sliding Window · Variant 2: Longest valid window</a></li></ul></div><div class="part-nav"><ul><li><a href="read-3.html">Prefix Sum and Difference Array</a></li></ul></div><div class="part-nav"><ul><li><a href="read-4.html">Binary Search</a></li></ul></div><div class="part-nav"><ul><li><a href="read-5.html">Linked Lists</a></li></ul></div><div class="part-nav"><ul><li><a href="read-6.html">Stacks and Queues · When to use it</a></li><li><a href="read-6-2.html">Stacks and Queues · The monotonic deque: sliding window maximum</a></li></ul></div><div class="part-nav"><ul><li><a href="read-7.html">Hashing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-8.html">Heaps and Priority Queues · When to use it</a></li><li><a href="read-8-2.html">Heaps and Priority Queues · Pattern 6: Dijkstra preview</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-11.html">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><ul><li><a href="read-9.html">Trees · When to use it</a></li><li><a href="read-9-2.html">Trees · Level-order (BFS)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-10.html">Backtracking · When to use it</a></li><li><a href="read-10-2.html">Backtracking · Pattern 5: Constraint problems (N-Queens)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-11.html">Graphs · When to use it</a></li><li><a href="read-11-2.html">Graphs · Pattern 4: Topological sort</a></li><li><a href="read-11-3.html">Graphs · Pattern 8: Bipartite check (two-coloring)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-12.html" aria-current="page">Dynamic Programming · When to use it</a></li><li><a href="read-12-2.html">Dynamic Programming · 2D DP on grids</a></li><li><a href="read-12-3.html">Dynamic Programming · Tree DP</a></li></ul></div><div class="part-nav"><ul><li><a href="read-13.html">Greedy Algorithms</a></li></ul></div><div class="part-nav"><ul><li><a href="read-14.html">Tries (Prefix Trees)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-15.html">Bit Manipulation</a></li></ul></div><div class="part-nav"><ul><li><a href="read-16.html">A few more tools worth knowing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-20.html">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></details></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Dynamic Programming</h1><p>Chapter 12 · 1 of 3</p>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p class="mode-link"><a href="lesson-12.html">Open the guided lesson</a></p><figure class="sketch" data-diagram="12"><figcaption><span>Worked sketch</span><h3 id="section-1">House robber · choose or skip</h3><p>dp[i] is the best total after considering the first i houses.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="House robber · choose or skip. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>houses: [2, 7, 9, 3]    dp: [0, 2, 7]</pre><p data-frame="">For two houses, the best choice is the 7.</p></li><li><strong>Step 2</strong><pre>dp[3] = max(7, 2 + 9) = 11</pre><p data-frame="">Skip the 9 and keep 7, or take the 9 with the best value two positions back.</p></li><li><strong>Step 3</strong><pre>dp[4] = max(11, 7 + 3) = 11</pre><p data-frame="">Skip the final 3. The optimal total stays 11.</p></li></ol></details></figure>
+<h3 id="section-2">When to use it</h3>
+<ul>
+<li>The problem asks for a <strong>count, maximum, minimum, or yes/no</strong> over many choices (not the list of all solutions)</li>
+<li>A brute-force recursion <strong>recomputes the same subproblems</strong></li>
+<li>Optimal substructure: the best answer is built from best answers to smaller pieces</li>
+<li>Keywords: <em>number of ways</em>, <em>minimum cost</em>, <em>longest</em>, <em>can we reach</em>, <em>maximum profit</em></li>
+</ul>
+<h3 id="section-3">Core idea</h3>
+<p>DP is brute-force recursion plus <strong>remembering answers</strong>. Define a state that captures everything the future needs to know about the past, then express the answer for a state in terms of smaller states. The number of distinct states times the work per state is your complexity.</p>
+<h3 id="section-4">The four-step framework</h3>
+<ol>
+<li><strong>State:</strong> what parameters uniquely describe a subproblem? (<code>dp[i]</code>, <code>dp[i][j]</code>, ...)</li>
+<li><strong>Meaning:</strong> write one sentence defining <code>dp[...]</code>. If you cannot, the state is wrong.</li>
+<li><strong>Transition:</strong> how does <code>dp[state]</code> depend on smaller states? (the choices you can make)</li>
+<li><strong>Base case and order:</strong> what are the smallest answers, and in what order do you fill so dependencies are ready?</li>
+</ol>
+<p>Answer = some particular cell (often the last) or an aggregate over cells.</p>
+<h3 id="section-5">Top-down versus bottom-up</h3>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">functools</span> <span class="kn">import</span> <span class="n">lru_cache</span>
+
+<span class="c1"># Top-down (memoized recursion): write the recurrence directly</span>
+<span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">f</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">n</span>
+    <span class="k">return</span> <span class="n">f</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">f</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># Bottom-up (tabulation): fill the table in dependency order</span>
+<span class="k">def</span> <span class="nf">fib</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">n</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>             <span class="c1"># space optimised: only the last two matter</span>
+    <span class="k">return</span> <span class="n">b</span>
+</code></pre>
+<p>Start top-down (it is easier to get right), convert to bottom-up if you need speed or less memory. When <code>dp[i]</code> depends only on a few previous values, keep just those.</p>
+<h3 id="section-6">1D DP</h3>
+<p><strong>Climbing stairs / House Robber.</strong> Each position decides between two options.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">rob</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">take</span><span class="p">,</span> <span class="n">skip</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>                <span class="c1"># best total if we took / skipped the previous house</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">take</span><span class="p">,</span> <span class="n">skip</span> <span class="o">=</span> <span class="n">skip</span> <span class="o">+</span> <span class="n">x</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">take</span><span class="p">,</span> <span class="n">skip</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">take</span><span class="p">,</span> <span class="n">skip</span><span class="p">)</span>
+</code></pre>
+<p><code>dp[i] = max(dp[i-1], dp[i-2] + nums[i])</code>. For the circular version (House Robber II), run twice: once excluding the first house, once excluding the last.</p>
+<p><strong>Maximum subarray (Kadane).</strong> <code>dp[i]</code> = best subarray sum <strong>ending at</strong> <code>i</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">max_subarray</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">best</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">cur</span> <span class="o">+</span> <span class="n">x</span><span class="p">)</span>         <span class="c1"># extend, or restart here</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p>The "ending at i" definition is a key trick: when the answer is "best over all positions", define the state as ending at i and take the max over all i at the end. Maximum product subarray tracks both max and min, since a negative can flip them.</p>
+<p><strong>Coin change (minimum coins).</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">coin_change</span><span class="p">(</span><span class="n">coins</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+    <span class="n">INF</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">INF</span><span class="p">]</span> <span class="o">*</span> <span class="n">amount</span>         <span class="c1"># dp[a] = fewest coins to make a</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">amount</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coins</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="o">&lt;=</span> <span class="n">a</span> <span class="ow">and</span> <span class="n">dp</span><span class="p">[</span><span class="n">a</span> <span class="o">-</span> <span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">dp</span><span class="p">[</span><span class="n">a</span><span class="p">]:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">a</span> <span class="o">-</span> <span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="n">amount</span><span class="p">]</span> <span class="k">if</span> <span class="n">dp</span><span class="p">[</span><span class="n">amount</span><span class="p">]</span> <span class="o">!=</span> <span class="n">INF</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+</code></pre>
+<p><strong>Longest increasing subsequence.</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">lis_n2</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>                        <span class="c1"># O(n^2): dp[i] = LIS ending at i</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">dp</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="kn">from</span> <span class="nn">bisect</span> <span class="kn">import</span> <span class="n">bisect_left</span>
+<span class="k">def</span> <span class="nf">lis_nlogn</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>                     <span class="c1"># tails[k] = smallest tail of an increasing subsequence of length k+1</span>
+    <span class="n">tails</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">:</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">tails</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>     <span class="c1"># bisect_left =&gt; strictly increasing</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">tails</span><span class="p">):</span>
+            <span class="n">tails</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tails</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">tails</span><span class="p">)</span>
+</code></pre>
+<p><code>tails</code> is <strong>not</strong> the subsequence itself, only its length is meaningful. Russian Doll Envelopes: sort by width ascending and height <strong>descending</strong> for equal widths, then LIS on heights.</p>
+<p><strong>Word Break.</strong> <code>dp[i]</code> = can the first <code>i</code> characters be segmented?</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">word_break</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">words</span><span class="p">):</span>
+    <span class="n">ws</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">dp</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">s</span><span class="p">[</span><span class="n">j</span><span class="p">:</span><span class="n">i</span><span class="p">]</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</code></pre>
+<nav class="reading-next" aria-label="Continue reading"><a rel="prev" href="read-11-3.html">← Graphs · Pattern 8: Bipartite check (two-coloring)</a><a rel="next" href="read-12-2.html">Dynamic Programming · 2D DP on grids →</a></nav>
+</main></div>
+<script type="application/json" id="visual-data">{"12": {"values": [0, 2, 7, 11, 11], "states": [[[0, 1, 2], ["dp[0]", "dp[1]", "dp[2]", "", ""]], [[1, 2, 3], ["", "take 9", "skip 9", "best", ""]], [[2, 3, 4], ["", "", "take 3", "skip 3", "best"]]], "reveal": [3, 4, 5]}}</script><script src="diagrams.js"></script></body></html>

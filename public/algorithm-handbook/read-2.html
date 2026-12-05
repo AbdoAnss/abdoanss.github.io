@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><nav class="primary-nav" aria-label="Handbook navigation"><a href="index.html">Home</a><a href="read.html" aria-current="location">Read the handbook</a><a href="courses.html">Study tracks</a><a href="practice.html">Practice</a></nav><details class="chapter-menu"><summary>Chapters</summary><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><ul><li><a href="read-extra-1.html">How to use this handbook</a></li></ul></div><div class="part-nav"><ul><li><a href="read-0.html">Foundations</a></li></ul></div><div class="part-nav"><ul><li><a href="read-1.html">Two Pointers</a></li></ul></div><div class="part-nav"><ul><li><a href="read-2.html" aria-current="page">Sliding Window · When to use it</a></li><li><a href="read-2-2.html">Sliding Window · Variant 2: Longest valid window</a></li></ul></div><div class="part-nav"><ul><li><a href="read-3.html">Prefix Sum and Difference Array</a></li></ul></div><div class="part-nav"><ul><li><a href="read-4.html">Binary Search</a></li></ul></div><div class="part-nav"><ul><li><a href="read-5.html">Linked Lists</a></li></ul></div><div class="part-nav"><ul><li><a href="read-6.html">Stacks and Queues · When to use it</a></li><li><a href="read-6-2.html">Stacks and Queues · The monotonic deque: sliding window maximum</a></li></ul></div><div class="part-nav"><ul><li><a href="read-7.html">Hashing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-8.html">Heaps and Priority Queues · When to use it</a></li><li><a href="read-8-2.html">Heaps and Priority Queues · Pattern 6: Dijkstra preview</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-11.html">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><ul><li><a href="read-9.html">Trees · When to use it</a></li><li><a href="read-9-2.html">Trees · Level-order (BFS)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-10.html">Backtracking · When to use it</a></li><li><a href="read-10-2.html">Backtracking · Pattern 5: Constraint problems (N-Queens)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-11.html">Graphs · When to use it</a></li><li><a href="read-11-2.html">Graphs · Pattern 4: Topological sort</a></li><li><a href="read-11-3.html">Graphs · Pattern 8: Bipartite check (two-coloring)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-12.html">Dynamic Programming · When to use it</a></li><li><a href="read-12-2.html">Dynamic Programming · 2D DP on grids</a></li><li><a href="read-12-3.html">Dynamic Programming · Tree DP</a></li></ul></div><div class="part-nav"><ul><li><a href="read-13.html">Greedy Algorithms</a></li></ul></div><div class="part-nav"><ul><li><a href="read-14.html">Tries (Prefix Trees)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-15.html">Bit Manipulation</a></li></ul></div><div class="part-nav"><ul><li><a href="read-16.html">A few more tools worth knowing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-20.html">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></details></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Sliding Window</h1><p>Chapter 2 · 1 of 2</p>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p class="mode-link"><a href="lesson-2.html">Open the guided lesson</a></p><figure class="sketch" data-diagram="2"><figcaption><span>Worked sketch</span><h3 id="section-1">Longest substring without repeats</h3><p>Keep the active window valid before recording its length.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Longest substring without repeats. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>[a b]  b a</pre><p data-frame="">The window ab is valid. Best length: 2.</p></li><li><strong>Step 2</strong><pre>[a b b] a</pre><p data-frame="">The new b repeats. Shrink from the left until only one b remains.</p></li><li><strong>Step 3</strong><pre> a b [b a]</pre><p data-frame="">The window ba is valid. Best length stays 2.</p></li></ol></details></figure>
+<h3 id="section-2">When to use it</h3>
+<ul>
+<li>The answer is about a <strong>contiguous</strong> subarray or substring</li>
+<li>Keywords: <em>longest</em>, <em>shortest</em>, <em>at most k</em>, <em>contains all of</em>, <em>window of size k</em></li>
+<li>Adding and removing an element can <strong>incrementally update</strong> what you track</li>
+</ul>
+<h3 id="section-3">Core idea</h3>
+<p>Consecutive windows overlap almost completely. Moving the window one step changes exactly two things: one element enters on the right and one leaves on the left. Instead of recomputing the window's property from scratch (O(k) each), update it in O(1). Total cost drops from O(n*k) to O(n).</p>
+<h3 id="section-4">The universal skeleton</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">sliding_window</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="o">...</span>                      <span class="c1"># int, dict, Counter... whatever you track</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)):</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">right</span><span class="p">]</span>
+        <span class="n">window</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>                 <span class="c1"># expand: c enters</span>
+
+        <span class="k">while</span> <span class="n">left</span> <span class="o">&lt;=</span> <span class="n">right</span> <span class="ow">and</span> <span class="n">need_shrink</span><span class="p">(</span><span class="n">window</span><span class="p">):</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="n">window</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>          <span class="c1"># shrink: d leaves</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="c1"># window is now in a known state; record the answer here if needed</span>
+</code></pre>
+<p>Expand <code>right</code> always. Shrink <code>left</code> only when a condition says so. The three variants differ in <strong>when you shrink</strong> and <strong>when you record</strong>.</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Shrink condition</th>
+<th>Record answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed size</td>
+<td>window size &gt; k</td>
+<td>when size == k</td>
+</tr>
+<tr>
+<td>Longest valid</td>
+<td>while <strong>invalid</strong></td>
+<td>after the while loop</td>
+</tr>
+<tr>
+<td>Shortest valid</td>
+<td>while <strong>valid</strong></td>
+<td>inside the while loop</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5">Variant 1: Fixed-size window</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">max_sum_k</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">best</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[:</span><span class="n">k</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="n">cur</span> <span class="o">+=</span> <span class="n">a</span><span class="p">[</span><span class="n">right</span><span class="p">]</span> <span class="o">-</span> <span class="n">a</span><span class="p">[</span><span class="n">right</span> <span class="o">-</span> <span class="n">k</span><span class="p">]</span>    <span class="c1"># one in, one out</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p><strong>Permutation in String / Find All Anagrams.</strong> A permutation has the same character <em>multiset</em> as <code>s1</code>, hence the same length, so any matching substring has length exactly <code>len(s1)</code>. Duplicates in <code>s1</code> matter, so compare counts rather than presence.</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span> <span class="nf">check_inclusion</span><span class="p">(</span><span class="n">s1</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">need</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">s2</span><span class="p">[:</span><span class="n">k</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">window</span> <span class="o">==</span> <span class="n">need</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">)):</span>
+        <span class="n">window</span><span class="p">[</span><span class="n">s2</span><span class="p">[</span><span class="n">right</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">s2</span><span class="p">[</span><span class="n">right</span> <span class="o">-</span> <span class="n">k</span><span class="p">]</span>
+        <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">del</span> <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span>            <span class="c1"># dicts keep zero-count keys; delete so == works</span>
+        <span class="k">if</span> <span class="n">window</span> <span class="o">==</span> <span class="n">need</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre>
+<p>Dict-based counts work for any alphabet (alphanumeric, Unicode). Use <code>[0]*26</code> only when the alphabet is fixed and small.</p>
+<p><strong>The <code>matches</code> optimisation.</strong> Instead of comparing whole dicts, keep an integer <code>matches</code> = number of distinct needed characters whose window count equals the required count. Only the character being added or removed can change status, so update <code>matches</code> in O(1):</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span> <span class="nf">check_inclusion_fast</span><span class="p">(</span><span class="n">s1</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">need</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">target</span><span class="p">,</span> <span class="n">matches</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">need</span><span class="p">),</span> <span class="mi">0</span>
+
+    <span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">matches</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">def</span> <span class="nf">remove</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">matches</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">add</span><span class="p">(</span><span class="n">s2</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">matches</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">)):</span>
+        <span class="n">add</span><span class="p">(</span><span class="n">s2</span><span class="p">[</span><span class="n">right</span><span class="p">])</span>
+        <span class="n">remove</span><span class="p">(</span><span class="n">s2</span><span class="p">[</span><span class="n">right</span> <span class="o">-</span> <span class="n">k</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">matches</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre>
+<nav class="reading-next" aria-label="Continue reading"><a rel="prev" href="read-1.html">← Two Pointers</a><a rel="next" href="read-2-2.html">Sliding Window · Variant 2: Longest valid window →</a></nav>
+</main></div>
+<script type="application/json" id="visual-data">{"2": {"values": ["a", "b", "b", "a"], "states": [[[0, 1], ["L", "R", "", ""]], [[0, 1, 2], ["L", "repeat", "R", ""]], [[2, 3], ["", "", "L", "R"]]]}}</script><script src="diagrams.js"></script></body></html>

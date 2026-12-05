@@ -21,6 +21,13 @@ document.querySelectorAll('pre').forEach(block => {
   if (block.scrollWidth > block.clientWidth) block.tabIndex = 0;
 });
 
+const chapterMenu = document.querySelector('.chapter-menu');
+if (matchMedia('(min-width: 741px)').matches) chapterMenu.open = true;
+const currentChapter = chapterMenu.querySelector('[aria-current="page"]');
+if (chapterMenu.open && currentChapter) {
+  const sidebar = chapterMenu.closest('aside');
+  sidebar.scrollTop = Math.max(0, currentChapter.offsetTop - sidebar.clientHeight / 2);
+}
 const DPR = window.devicePixelRatio || 1;
 const visualData = JSON.parse(document.querySelector('#visual-data').textContent);
 const themePicker = document.querySelector('#theme-choice');

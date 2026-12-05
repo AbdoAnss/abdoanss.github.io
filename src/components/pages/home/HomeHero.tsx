@@ -66,6 +66,12 @@ export function HomeHero({ locale = 'en', ...props }: HomeHeroProps) {
           <Icon icon={GithubIcon} />
           {dict.hero.github}
         </Link>
+        <a
+          className={cn(buttonVariants({ variant: 'secondary' }))}
+          href="/algorithm-handbook/index.html"
+        >
+          Algorithm Handbook
+        </a>
       </div>
     </section>
   )
