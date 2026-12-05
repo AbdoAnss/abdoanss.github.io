@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Pointers · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><h2>Contents</h2><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><a class="part-link" href="part-1.html#part-1">Part 1</a><ul><li><a href="part-1.html#part-1-section-1">How to use this handbook</a></li><li><a href="part-1.html#part-1-section-2">Chapter 0. Foundations</a></li><li><a href="part-1.html#part-1-section-3">Chapter 1. Two Pointers</a></li><li><a href="part-1.html#part-1-section-4">Chapter 2. Sliding Window</a></li><li><a href="part-1.html#part-1-section-5">Chapter 3. Prefix Sum and Difference Array</a></li><li><a href="part-1.html#part-1-section-6">Chapter 4. Binary Search</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-2.html#part-2">Part 2</a><ul><li><a href="part-2.html#part-2-section-1">Chapter 5. Linked Lists</a></li><li><a href="part-2.html#part-2-section-2">Chapter 6. Stacks and Queues</a></li><li><a href="part-2.html#part-2-section-3">Chapter 7. Hashing</a></li><li><a href="part-2.html#part-2-section-4">Chapter 8. Heaps and Priority Queues</a></li><li><a href="part-2.html#part-2-section-5">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-3.html#part-3">Part 3</a><ul><li><a href="part-3.html#part-3-section-1">Chapter 9. Trees</a></li><li><a href="part-3.html#part-3-section-2">Chapter 10. Backtracking</a></li><li><a href="part-3.html#part-3-section-3">Chapter 11. Graphs</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-4.html#part-4">Part 4</a><ul><li><a href="part-4.html#part-4-section-1">Chapter 12. Dynamic Programming</a></li><li><a href="part-4.html#part-4-section-2">Chapter 13. Greedy Algorithms</a></li><li><a href="part-4.html#part-4-section-3">Chapter 14. Tries (Prefix Trees)</a></li><li><a href="part-4.html#part-4-section-4">Chapter 15. Bit Manipulation</a></li><li><a href="part-4.html#part-4-section-5">Chapter 16. A few more tools worth knowing</a></li><li><a href="part-4.html#part-4-section-6">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Two Pointers</h1><p>Arrays, Strings &amp; Search</p>
+<nav class="page-links" aria-label="Parts"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html" aria-current="page">Study tracks</a></nav>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p><a href="arrays.html">← Arrays, Strings &amp; Search</a></p><section class="track-section"><h2>Use ordering to discard a candidate.</h2><p>In a sorted pair-sum search, if the smallest plus largest is too small, the smallest cannot work with any remaining partner. Without sorted order this argument fails. If original indices matter, preserve them or use a hash map.</p></section><figure class="sketch" data-diagram="1"><figcaption><span>Worked sketch</span><h3>Pair sum · target 10</h3><p>Only move the pointer that can bring the sum closer to the target.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Pair sum · target 10. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>[1]  2   4   6  [8]</pre><p data-frame="">1 + 8 = 9. Move the left pointer right.</p></li><li><strong>Step 2</strong><pre> 1  [2]  4   6  [8]</pre><p data-frame="">2 + 8 = 10. Return the pair.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Sorted array, or a structure where you can move from both ends</li>
+<li>Pairs or triplets with a target sum</li>
+<li>In-place removal, partitioning, deduplication</li>
+<li>Linked list cycle or middle detection</li>
+</ul>
+<h3>Core idea</h3>
+<p>Two indices walk over the data so that each step <strong>rules out</strong> a whole group of candidates. In a sorted array with a target sum, if <code>a[l] + a[r]</code> is too big, then <code>a[r]</code> cannot pair with <em>any</em> element at or right of <code>l</code>, so discard <code>r</code> entirely. That discard turns O(n^2) into O(n).</p>
+<p>There are three shapes.</p>
+<h3>Shape A: Opposite ends (converging)</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">two_sum_sorted</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">l</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">s</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># need a bigger sum</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span>          <span class="c1"># need a smaller sum</span>
+    <span class="k">return</span> <span class="p">[]</span>
+</code></pre>
+<p>Examples: Two Sum II, Container With Most Water, Valid Palindrome, Trapping Rain Water (two-pointer version), 3Sum (fix one, two-pointer the rest).</p>
+<p><strong>3Sum pattern</strong> (sort first, fix <code>i</code>, skip duplicates):</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">three_sum</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">nums</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]:</span>
+            <span class="k">continue</span>                     <span class="c1"># skip duplicate anchor</span>
+        <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">l</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+            <span class="n">s</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span><span class="p">],</span> <span class="n">nums</span><span class="p">[</span><span class="n">r</span><span class="p">]])</span>
+                <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span>
+                <span class="k">while</span> <span class="n">l</span> <span class="o">&lt;</span> <span class="n">r</span> <span class="ow">and</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">==</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]:</span>
+                    <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span>               <span class="c1"># skip duplicate left</span>
+            <span class="k">elif</span> <span class="n">s</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<h3>Shape B: Fast and slow (same direction, different speeds)</h3>
+<p>Used for linked lists and in-place array rewriting.</p>
+<pre><code class="language-python"><span class="c1"># In-place remove duplicates from sorted array</span>
+<span class="k">def</span> <span class="nf">remove_duplicates</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">a</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">fast</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">fast</span><span class="p">]</span> <span class="o">!=</span> <span class="n">a</span><span class="p">[</span><span class="n">slow</span><span class="p">]:</span>
+            <span class="n">slow</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">a</span><span class="p">[</span><span class="n">slow</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">fast</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">slow</span> <span class="o">+</span> <span class="mi">1</span>
+</code></pre>
+<p>Invariant: <code>a[0..slow]</code> is the cleaned result so far; <code>fast</code> is the scout.</p>
+<p>Linked list uses (revisited in the linked list chapter):</p>
+<ul>
+<li><strong>Cycle detection:</strong> <code>slow</code> moves 1, <code>fast</code> moves 2; they meet iff there is a cycle.</li>
+<li><strong>Middle node:</strong> when <code>fast</code> reaches the end, <code>slow</code> is at the middle.</li>
+<li><strong>k-th from end:</strong> advance <code>fast</code> by <code>k</code> first, then move both.</li>
+</ul>
+<h3>Shape C: Partition (Dutch national flag)</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">sort_colors</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>               <span class="c1"># values 0, 1, 2</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">mid</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">[</span><span class="n">lo</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">lo</span><span class="p">]</span>
+            <span class="n">lo</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">mid</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">mid</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">hi</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">hi</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span>
+            <span class="n">hi</span> <span class="o">-=</span> <span class="mi">1</span>                <span class="c1"># do NOT advance mid: swapped-in value is unchecked</span>
+    <span class="k">return</span> <span class="n">a</span>
+</code></pre>
+<h3>Pitfalls</h3>
+<ul>
+<li>Opposite-end two pointers need <strong>sorted</strong> data (or some monotonic property). Sorting loses original indices.</li>
+<li>Forgetting to skip duplicates in 3Sum/4Sum produces duplicate triplets.</li>
+<li><code>l &lt; r</code> versus <code>l &lt;= r</code>: use <code>&lt;</code> when you need two distinct elements.</li>
+</ul>
+<h3>Practice</h3>
+<p>Two Sum II, Valid Palindrome, Container With Most Water, 3Sum, Remove Duplicates from Sorted Array, Move Zeroes, Sort Colors, Linked List Cycle, Middle of the Linked List.</p>
+<hr/>
+<nav aria-label="Lesson navigation" class="page-links"><a href="lesson-7.html">← Hashing</a><a href="lesson-2.html">Sliding Window →</a><a href="mixed-practice.html">Mixed practice</a></nav>
+<nav class="page-links" aria-label="Continue reading"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html" aria-current="page">Study tracks</a></nav></main></div>
+<script type="application/json" id="visual-data">{"1": {"values": [1, 2, 4, 6, 8], "states": [[[0, 4], ["L", "", "", "", "R"]], [[1, 4], ["", "L", "", "", "R"]]]}}</script><script src="diagrams.js"></script></body></html>

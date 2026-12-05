@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix Sum &amp; Difference Arrays · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><h2>Contents</h2><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><a class="part-link" href="part-1.html#part-1">Part 1</a><ul><li><a href="part-1.html#part-1-section-1">How to use this handbook</a></li><li><a href="part-1.html#part-1-section-2">Chapter 0. Foundations</a></li><li><a href="part-1.html#part-1-section-3">Chapter 1. Two Pointers</a></li><li><a href="part-1.html#part-1-section-4">Chapter 2. Sliding Window</a></li><li><a href="part-1.html#part-1-section-5">Chapter 3. Prefix Sum and Difference Array</a></li><li><a href="part-1.html#part-1-section-6">Chapter 4. Binary Search</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-2.html#part-2">Part 2</a><ul><li><a href="part-2.html#part-2-section-1">Chapter 5. Linked Lists</a></li><li><a href="part-2.html#part-2-section-2">Chapter 6. Stacks and Queues</a></li><li><a href="part-2.html#part-2-section-3">Chapter 7. Hashing</a></li><li><a href="part-2.html#part-2-section-4">Chapter 8. Heaps and Priority Queues</a></li><li><a href="part-2.html#part-2-section-5">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-3.html#part-3">Part 3</a><ul><li><a href="part-3.html#part-3-section-1">Chapter 9. Trees</a></li><li><a href="part-3.html#part-3-section-2">Chapter 10. Backtracking</a></li><li><a href="part-3.html#part-3-section-3">Chapter 11. Graphs</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-4.html#part-4">Part 4</a><ul><li><a href="part-4.html#part-4-section-1">Chapter 12. Dynamic Programming</a></li><li><a href="part-4.html#part-4-section-2">Chapter 13. Greedy Algorithms</a></li><li><a href="part-4.html#part-4-section-3">Chapter 14. Tries (Prefix Trees)</a></li><li><a href="part-4.html#part-4-section-4">Chapter 15. Bit Manipulation</a></li><li><a href="part-4.html#part-4-section-5">Chapter 16. A few more tools worth knowing</a></li><li><a href="part-4.html#part-4-section-6">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Prefix Sum &amp; Difference Arrays</h1><p>Arrays, Strings &amp; Search</p>
+<nav class="page-links" aria-label="Parts"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html" aria-current="page">Study tracks</a></nav>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p><a href="arrays.html">← Arrays, Strings &amp; Search</a></p><section class="track-section"><h2>Use a prefix difference when you need an exact sum.</h2><p>With a leading zero, the sum of [left, right) is P[right] − P[left]. To count ranges, store frequencies, not just membership. Query before inserting the current prefix to exclude empty ranges.</p></section><figure class="sketch" data-diagram="3"><figcaption><span>Worked sketch</span><h3>Range sum · inclusive indices 1 through 3</h3><p>A prefix array with a leading zero makes the subtraction uniform.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Range sum · inclusive indices 1 through 3. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>a = [ 3, −2,  5,  1 ]</pre><p data-frame="">Build prefix sums one element at a time.</p></li><li><strong>Step 2</strong><pre>P = [ 0,  3,  1,  6,  7 ]</pre><p data-frame="">P[k] contains the sum of the first k elements.</p></li><li><strong>Step 3</strong><pre>P[4] − P[1] = 7 − 3 = 4</pre><p data-frame="">Check: −2 + 5 + 1 = 4.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Many <strong>range sum</strong> queries on a static array</li>
+<li>Subarray sum equals k, with negatives allowed</li>
+<li>Many <strong>range updates</strong> (add v to <code>[l, r]</code>) followed by one read</li>
+</ul>
+<h3>Core idea</h3>
+<p>Define <code>pre[i]</code> as the sum of the first <code>i</code> elements, with <code>pre[0] = 0</code>. Any range sum is a difference of two prefixes:</p>
+<p><code>sum(a[l..r]) = pre[r + 1] - pre[l]</code></p>
+<p>The leading zero in <code>pre</code> removes special cases for ranges starting at index 0.</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">PrefixSum</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pre</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">x</span>
+
+    <span class="k">def</span> <span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span>             <span class="c1"># inclusive</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">l</span><span class="p">]</span>
+</code></pre>
+<h3>Prefix sum plus hash map: subarray sum equals k</h3>
+<p>A subarray <code>(j, i]</code> sums to <code>k</code> exactly when <code>pre[i] - pre[j] = k</code>, i.e. <code>pre[j] = pre[i] - k</code>. Scan left to right, and for each prefix count how many earlier prefixes equal <code>pre[i] - k</code>. This works with negative numbers, unlike a sliding window.</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span> <span class="nf">subarray_sum</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">count</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>                       <span class="c1"># empty prefix</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">ans</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">:</span>
+        <span class="n">cur</span> <span class="o">+=</span> <span class="n">x</span>
+        <span class="n">ans</span> <span class="o">+=</span> <span class="n">count</span><span class="p">[</span><span class="n">cur</span> <span class="o">-</span> <span class="n">k</span><span class="p">]</span>
+        <span class="n">count</span><span class="p">[</span><span class="n">cur</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">ans</span>
+</code></pre>
+<p>The same idea with <code>cur % k</code> solves <em>subarray sums divisible by k</em>, and with 0/1 mapped to -1/+1 solves <em>contiguous array</em> (equal 0s and 1s).</p>
+<h3>2D prefix sum</h3>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">Matrix</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+        <span class="n">R</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">C</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">R</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">R</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">C</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+                                        <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">])</span>
+
+    <span class="k">def</span> <span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">c1</span><span class="p">,</span> <span class="n">r2</span><span class="p">,</span> <span class="n">c2</span><span class="p">):</span>   <span class="c1"># inclusive corners</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">r2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">c2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">p</span><span class="p">[</span><span class="n">r1</span><span class="p">][</span><span class="n">c2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+                <span class="o">-</span> <span class="n">p</span><span class="p">[</span><span class="n">r2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">c1</span><span class="p">]</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="n">r1</span><span class="p">][</span><span class="n">c1</span><span class="p">])</span>
+</code></pre>
+<p>Inclusion-exclusion: take the big rectangle, subtract the two strips, add back the doubly subtracted corner.</p>
+<h3>Difference array: the inverse of prefix sum</h3>
+<p>Store <code>diff[i] = a[i] - a[i - 1]</code>. Adding <code>v</code> to every element in <code>[l, r]</code> becomes two point updates, and the original array is recovered by taking a prefix sum of <code>diff</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">range_add</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">updates</span><span class="p">):</span>             <span class="c1"># updates: (l, r, v), inclusive</span>
+    <span class="n">diff</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">updates</span><span class="p">:</span>
+        <span class="n">diff</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">+=</span> <span class="n">v</span>
+        <span class="n">diff</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">v</span>
+    <span class="n">res</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">cur</span> <span class="o">+=</span> <span class="n">diff</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Examples: Car Pooling, Corporate Flight Bookings, Range Addition, meeting-room overlap counting.</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many range queries, no updates</td>
+<td>prefix sum</td>
+</tr>
+<tr>
+<td>Many range updates, one final read</td>
+<td>difference array</td>
+</tr>
+<tr>
+<td>Both interleaved</td>
+<td>Fenwick tree or segment tree</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Pitfalls</h3>
+<ul>
+<li>Forgetting <code>count[0] = 1</code> in the hash-map version (misses subarrays starting at index 0).</li>
+<li>Index shift: <code>pre</code> has length <code>n + 1</code>.</li>
+<li>In Python <code>%</code> returns non-negative for a positive modulus, but in other languages normalise negatives.</li>
+</ul>
+<h3>Practice</h3>
+<p>Range Sum Query (immutable and 2D), Subarray Sum Equals K, Subarray Sums Divisible by K, Contiguous Array, Product of Array Except Self, Car Pooling.</p>
+<hr/>
+<nav aria-label="Lesson navigation" class="page-links"><a href="lesson-2.html">← Sliding Window</a><a href="lesson-4.html">Binary Search →</a><a href="mixed-practice.html">Mixed practice</a></nav>
+<nav class="page-links" aria-label="Continue reading"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html" aria-current="page">Study tracks</a></nav></main></div>
+<script type="application/json" id="visual-data">{"3": {"values": [0, 3, 1, 6, 7], "states": [[[], ["P₀", "P₁", "P₂", "P₃", "P₄"]], [[1, 4], ["", "subtract", "", "", "take"]], [[1, 4], ["", "P₁", "", "", "P₄"]]]}}</script><script src="diagrams.js"></script></body></html>

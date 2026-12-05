@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hashing · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><h2>Contents</h2><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><a class="part-link" href="part-1.html#part-1">Part 1</a><ul><li><a href="part-1.html#part-1-section-1">How to use this handbook</a></li><li><a href="part-1.html#part-1-section-2">Chapter 0. Foundations</a></li><li><a href="part-1.html#part-1-section-3">Chapter 1. Two Pointers</a></li><li><a href="part-1.html#part-1-section-4">Chapter 2. Sliding Window</a></li><li><a href="part-1.html#part-1-section-5">Chapter 3. Prefix Sum and Difference Array</a></li><li><a href="part-1.html#part-1-section-6">Chapter 4. Binary Search</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-2.html#part-2">Part 2</a><ul><li><a href="part-2.html#part-2-section-1">Chapter 5. Linked Lists</a></li><li><a href="part-2.html#part-2-section-2">Chapter 6. Stacks and Queues</a></li><li><a href="part-2.html#part-2-section-3">Chapter 7. Hashing</a></li><li><a href="part-2.html#part-2-section-4">Chapter 8. Heaps and Priority Queues</a></li><li><a href="part-2.html#part-2-section-5">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-3.html#part-3">Part 3</a><ul><li><a href="part-3.html#part-3-section-1">Chapter 9. Trees</a></li><li><a href="part-3.html#part-3-section-2">Chapter 10. Backtracking</a></li><li><a href="part-3.html#part-3-section-3">Chapter 11. Graphs</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-4.html#part-4">Part 4</a><ul><li><a href="part-4.html#part-4-section-1">Chapter 12. Dynamic Programming</a></li><li><a href="part-4.html#part-4-section-2">Chapter 13. Greedy Algorithms</a></li><li><a href="part-4.html#part-4-section-3">Chapter 14. Tries (Prefix Trees)</a></li><li><a href="part-4.html#part-4-section-4">Chapter 15. Bit Manipulation</a></li><li><a href="part-4.html#part-4-section-5">Chapter 16. A few more tools worth knowing</a></li><li><a href="part-4.html#part-4-section-6">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Hashing</h1><p>Arrays, Strings &amp; Search</p>
+<nav class="page-links" aria-label="Parts"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html" aria-current="page">Study tracks</a></nav>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p><a href="arrays.html">← Arrays, Strings &amp; Search</a></p><section class="track-section"><h2>Choose what a dictionary entry represents.</h2><p>A set answers presence, a counter answers multiplicity, and a map to an index answers location. In Two Sum, look up the complement before storing the current index to avoid pairing an entry with itself.</p></section>
+<h3>When to use it</h3>
+<ul>
+<li>"Have I seen this before?" in O(1)</li>
+<li>Find a <strong>partner</strong> for the current element (complement, difference, matching signature)</li>
+<li>Group things by a computed key</li>
+<li>Count frequencies</li>
+</ul>
+<h3>Core idea</h3>
+<p>A hash map trades memory for time: it replaces an inner search loop with a lookup. Whenever your brute force has the shape <em>"for each x, scan for a y such that f(x, y)"</em>, ask whether you can rearrange f so that y is computable from x. If yes, store the ys you have seen and look up.</p>
+<h3>Pattern 1: Complement lookup</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">two_sum</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{}</span>                               <span class="c1"># value -&gt; index</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">target</span> <span class="o">-</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">seen</span><span class="p">[</span><span class="n">target</span> <span class="o">-</span> <span class="n">x</span><span class="p">],</span> <span class="n">i</span><span class="p">]</span>
+        <span class="n">seen</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>
+</code></pre>
+<p>Check <em>before</em> inserting so an element cannot pair with itself.</p>
+<h3>Pattern 2: Frequency counting</h3>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span> <span class="nf">top_k_frequent</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">cnt</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+    <span class="n">buckets</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>    <span class="c1"># index = frequency</span>
+    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">cnt</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">buckets</span><span class="p">[</span><span class="n">f</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">buckets</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">buckets</span><span class="p">[</span><span class="n">f</span><span class="p">]:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="o">==</span> <span class="n">k</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Bucket by frequency gives O(n); a heap gives O(n log k) (Chapter 8).</p>
+<h3>Pattern 3: Group by canonical key</h3>
+<p>Two items belong together if they map to the same <strong>signature</strong>.</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span> <span class="nf">group_anagrams</span><span class="p">(</span><span class="n">words</span><span class="p">):</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+        <span class="n">groups</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">w</span><span class="p">))]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>  <span class="c1"># or a 26-length count tuple</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre>
+<p>Keys must be hashable: use <code>tuple</code>, <code>str</code>, or <code>frozenset</code>, not <code>list</code>.</p>
+<h3>Pattern 4: Prefix state in a map</h3>
+<p>Store the <em>first index</em> (or the count) at which a prefix state occurred. A later repeat of the same state means the stretch in between has a net effect of zero or <code>k</code>. Covered in Chapter 3 (subarray sum equals k, contiguous array, longest subarray with sum divisible by k).</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_balanced</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>                 <span class="c1"># equal 0s and 1s</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">}</span>
+    <span class="n">bal</span> <span class="o">=</span> <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="n">bal</span> <span class="o">+=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="k">if</span> <span class="n">bal</span> <span class="ow">in</span> <span class="n">first</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="n">first</span><span class="p">[</span><span class="n">bal</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">first</span><span class="p">[</span><span class="n">bal</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>                  <span class="c1"># keep the EARLIEST index for longest</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<h3>Pattern 5: Set membership to drive iteration</h3>
+<p><strong>Longest consecutive sequence</strong> in O(n): put everything in a set, and only start counting from numbers that have no predecessor.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_consecutive</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">s</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">nums</span><span class="p">),</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>                  <span class="c1"># x is a sequence start</span>
+            <span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+            <span class="k">while</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+                <span class="n">y</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p>The "only start at beginnings" guard is what keeps it linear.</p>
+<h3>Pattern 6: Design with hash plus another structure</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LRU Cache</td>
+<td>hash map + doubly linked list (or <code>OrderedDict</code>)</td>
+</tr>
+<tr>
+<td>LFU Cache</td>
+<td>hash map + frequency buckets of linked lists</td>
+</tr>
+<tr>
+<td>Insert/Delete/GetRandom O(1)</td>
+<td>hash map (value to index) + array, swap with last on delete</td>
+</tr>
+<tr>
+<td>Time-based key-value store</td>
+<td>hash map of key to sorted list, binary search on timestamp</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>LRU with <code>OrderedDict</code>:</strong></p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">OrderedDict</span>
+
+<span class="k">class</span> <span class="nc">LRUCache</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">capacity</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cap</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span> <span class="o">=</span> <span class="n">capacity</span><span class="p">,</span> <span class="n">OrderedDict</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">:</span>
+            <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>             <span class="c1"># mark most recently used</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">cap</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>      <span class="c1"># evict least recently used</span>
+</code></pre>
+<h3>Hash maps and ordering</h3>
+<p>Python dicts preserve insertion order, but a dict is <strong>not</strong> sorted. If you need "smallest key greater than x" or ordered iteration, use sorting plus binary search, a heap, or a balanced tree (<code>sortedcontainers.SortedList</code> in practice).</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Mutating a dict while iterating over it.</li>
+<li>Using mutable keys.</li>
+<li>Floating-point keys: avoid; use integers or fractions.</li>
+<li>Worst-case hash collisions exist in theory; in contests that matter, avoid hash tricks that depend on adversarial input.</li>
+<li>Storing the last index when the question wants the longest range (store the first).</li>
+</ul>
+<h3>Practice</h3>
+<p>Two Sum, Group Anagrams, Top K Frequent Elements, Longest Consecutive Sequence, Subarray Sum Equals K, Contiguous Array, Happy Number, Isomorphic Strings, LRU Cache, Insert Delete GetRandom O(1).</p>
+<hr/>
+<nav aria-label="Lesson navigation" class="page-links"><a href="lesson-0.html">← Foundations</a><a href="lesson-1.html">Two Pointers →</a><a href="mixed-practice.html">Mixed practice</a></nav>
+<nav class="page-links" aria-label="Continue reading"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html" aria-current="page">Study tracks</a></nav></main></div>
+<script type="application/json" id="visual-data">{}</script><script src="diagrams.js"></script></body></html>

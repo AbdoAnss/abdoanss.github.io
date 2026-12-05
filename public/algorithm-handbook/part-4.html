@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic programming &amp; beyond · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><h2>Contents</h2><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><a class="part-link" href="part-1.html#part-1">Part 1</a><ul><li><a href="part-1.html#part-1-section-1">How to use this handbook</a></li><li><a href="part-1.html#part-1-section-2">Chapter 0. Foundations</a></li><li><a href="part-1.html#part-1-section-3">Chapter 1. Two Pointers</a></li><li><a href="part-1.html#part-1-section-4">Chapter 2. Sliding Window</a></li><li><a href="part-1.html#part-1-section-5">Chapter 3. Prefix Sum and Difference Array</a></li><li><a href="part-1.html#part-1-section-6">Chapter 4. Binary Search</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-2.html#part-2">Part 2</a><ul><li><a href="part-2.html#part-2-section-1">Chapter 5. Linked Lists</a></li><li><a href="part-2.html#part-2-section-2">Chapter 6. Stacks and Queues</a></li><li><a href="part-2.html#part-2-section-3">Chapter 7. Hashing</a></li><li><a href="part-2.html#part-2-section-4">Chapter 8. Heaps and Priority Queues</a></li><li><a href="part-2.html#part-2-section-5">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-3.html#part-3">Part 3</a><ul><li><a href="part-3.html#part-3-section-1">Chapter 9. Trees</a></li><li><a href="part-3.html#part-3-section-2">Chapter 10. Backtracking</a></li><li><a href="part-3.html#part-3-section-3">Chapter 11. Graphs</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-4.html#part-4">Part 4</a><ul><li><a href="part-4.html#part-4-section-1">Chapter 12. Dynamic Programming</a></li><li><a href="part-4.html#part-4-section-2">Chapter 13. Greedy Algorithms</a></li><li><a href="part-4.html#part-4-section-3">Chapter 14. Tries (Prefix Trees)</a></li><li><a href="part-4.html#part-4-section-4">Chapter 15. Bit Manipulation</a></li><li><a href="part-4.html#part-4-section-5">Chapter 16. A few more tools worth knowing</a></li><li><a href="part-4.html#part-4-section-6">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Dynamic programming &amp; beyond</h1><p>Part 4 of 4 · worked diagrams, code, and practice problems</p>
+<nav class="page-links" aria-label="Parts"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html" aria-current="page">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><section class="part" id="part-4"><h2 class="part-title">Algorithm Patterns Handbook, Part 4</h2>
+<p><em>Dynamic programming, greedy, tries, bit manipulation, a few advanced tools, and the final cheat sheet. Chapters continue the numbering from Part 3.</em></p>
+<hr/>
+<h2 data-search="Chapter 12. Dynamic Programming" id="part-4-section-1">Chapter 12. Dynamic Programming</h2><figure class="sketch" data-diagram="12"><figcaption><span>Worked sketch</span><h3>House robber · choose or skip</h3><p>dp[i] is the best total after considering the first i houses.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="House robber · choose or skip. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>houses: [2, 7, 9, 3]    dp: [0, 2, 7]</pre><p data-frame="">For two houses, the best choice is the 7.</p></li><li><strong>Step 2</strong><pre>dp[3] = max(7, 2 + 9) = 11</pre><p data-frame="">Skip the 9 and keep 7, or take the 9 with the best value two positions back.</p></li><li><strong>Step 3</strong><pre>dp[4] = max(11, 7 + 3) = 11</pre><p data-frame="">Skip the final 3. The optimal total stays 11.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>The problem asks for a <strong>count, maximum, minimum, or yes/no</strong> over many choices (not the list of all solutions)</li>
+<li>A brute-force recursion <strong>recomputes the same subproblems</strong></li>
+<li>Optimal substructure: the best answer is built from best answers to smaller pieces</li>
+<li>Keywords: <em>number of ways</em>, <em>minimum cost</em>, <em>longest</em>, <em>can we reach</em>, <em>maximum profit</em></li>
+</ul>
+<h3>Core idea</h3>
+<p>DP is brute-force recursion plus <strong>remembering answers</strong>. Define a state that captures everything the future needs to know about the past, then express the answer for a state in terms of smaller states. The number of distinct states times the work per state is your complexity.</p>
+<h3>The four-step framework</h3>
+<ol>
+<li><strong>State:</strong> what parameters uniquely describe a subproblem? (<code>dp[i]</code>, <code>dp[i][j]</code>, ...)</li>
+<li><strong>Meaning:</strong> write one sentence defining <code>dp[...]</code>. If you cannot, the state is wrong.</li>
+<li><strong>Transition:</strong> how does <code>dp[state]</code> depend on smaller states? (the choices you can make)</li>
+<li><strong>Base case and order:</strong> what are the smallest answers, and in what order do you fill so dependencies are ready?</li>
+</ol>
+<p>Answer = some particular cell (often the last) or an aggregate over cells.</p>
+<h3>Top-down versus bottom-up</h3>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">functools</span> <span class="kn">import</span> <span class="n">lru_cache</span>
+
+<span class="c1"># Top-down (memoized recursion): write the recurrence directly</span>
+<span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">f</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">n</span>
+    <span class="k">return</span> <span class="n">f</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">f</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># Bottom-up (tabulation): fill the table in dependency order</span>
+<span class="k">def</span> <span class="nf">fib</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">n</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>             <span class="c1"># space optimised: only the last two matter</span>
+    <span class="k">return</span> <span class="n">b</span>
+</code></pre>
+<p>Start top-down (it is easier to get right), convert to bottom-up if you need speed or less memory. When <code>dp[i]</code> depends only on a few previous values, keep just those.</p>
+<h3>1D DP</h3>
+<p><strong>Climbing stairs / House Robber.</strong> Each position decides between two options.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">rob</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">take</span><span class="p">,</span> <span class="n">skip</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>                <span class="c1"># best total if we took / skipped the previous house</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">take</span><span class="p">,</span> <span class="n">skip</span> <span class="o">=</span> <span class="n">skip</span> <span class="o">+</span> <span class="n">x</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">take</span><span class="p">,</span> <span class="n">skip</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">take</span><span class="p">,</span> <span class="n">skip</span><span class="p">)</span>
+</code></pre>
+<p><code>dp[i] = max(dp[i-1], dp[i-2] + nums[i])</code>. For the circular version (House Robber II), run twice: once excluding the first house, once excluding the last.</p>
+<p><strong>Maximum subarray (Kadane).</strong> <code>dp[i]</code> = best subarray sum <strong>ending at</strong> <code>i</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">max_subarray</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">best</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">cur</span> <span class="o">+</span> <span class="n">x</span><span class="p">)</span>         <span class="c1"># extend, or restart here</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p>The "ending at i" definition is a key trick: when the answer is "best over all positions", define the state as ending at i and take the max over all i at the end. Maximum product subarray tracks both max and min, since a negative can flip them.</p>
+<p><strong>Coin change (minimum coins).</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">coin_change</span><span class="p">(</span><span class="n">coins</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+    <span class="n">INF</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">INF</span><span class="p">]</span> <span class="o">*</span> <span class="n">amount</span>         <span class="c1"># dp[a] = fewest coins to make a</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">amount</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coins</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="o">&lt;=</span> <span class="n">a</span> <span class="ow">and</span> <span class="n">dp</span><span class="p">[</span><span class="n">a</span> <span class="o">-</span> <span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">dp</span><span class="p">[</span><span class="n">a</span><span class="p">]:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">a</span> <span class="o">-</span> <span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="n">amount</span><span class="p">]</span> <span class="k">if</span> <span class="n">dp</span><span class="p">[</span><span class="n">amount</span><span class="p">]</span> <span class="o">!=</span> <span class="n">INF</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+</code></pre>
+<p><strong>Longest increasing subsequence.</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">lis_n2</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>                        <span class="c1"># O(n^2): dp[i] = LIS ending at i</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">dp</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="kn">from</span> <span class="nn">bisect</span> <span class="kn">import</span> <span class="n">bisect_left</span>
+<span class="k">def</span> <span class="nf">lis_nlogn</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>                     <span class="c1"># tails[k] = smallest tail of an increasing subsequence of length k+1</span>
+    <span class="n">tails</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">:</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">tails</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>     <span class="c1"># bisect_left =&gt; strictly increasing</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">tails</span><span class="p">):</span>
+            <span class="n">tails</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tails</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">tails</span><span class="p">)</span>
+</code></pre>
+<p><code>tails</code> is <strong>not</strong> the subsequence itself, only its length is meaningful. Russian Doll Envelopes: sort by width ascending and height <strong>descending</strong> for equal widths, then LIS on heights.</p>
+<p><strong>Word Break.</strong> <code>dp[i]</code> = can the first <code>i</code> characters be segmented?</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">word_break</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">words</span><span class="p">):</span>
+    <span class="n">ws</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">dp</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">s</span><span class="p">[</span><span class="n">j</span><span class="p">:</span><span class="n">i</span><span class="p">]</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</code></pre>
+<h3>2D DP on grids</h3>
+<p><strong>Unique paths / minimum path sum:</strong> <code>dp[i][j]</code> depends on the cell above and the cell to the left.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">min_path_sum</span><span class="p">(</span><span class="n">g</span><span class="p">):</span>
+    <span class="n">R</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">C</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">R</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">R</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">C</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">up</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+                <span class="n">left</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">j</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="n">up</span><span class="p">,</span> <span class="n">left</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</code></pre>
+<h3>2D DP on two strings</h3>
+<p><strong>Longest common subsequence.</strong> <code>dp[i][j]</code> = LCS of <code>a[:i]</code> and <code>b[:j]</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">lcs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">m</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">b</span><span class="p">[</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">],</span> <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
+</code></pre>
+<p><strong>Edit distance.</strong> <code>dp[i][j]</code> = minimum operations to turn <code>a[:i]</code> into <code>b[:j]</code>. The three choices are insert, delete, replace.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">edit_distance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">m</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span> <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>       <span class="c1"># delete everything</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span> <span class="n">dp</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">j</span>       <span class="c1"># insert everything</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">b</span><span class="p">[</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">],</span>      <span class="c1"># delete from a</span>
+                                   <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>      <span class="c1"># insert into a</span>
+                                   <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>    <span class="c1"># replace</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
+</code></pre>
+<p>The same grid shape solves Distinct Subsequences, Interleaving String, Regular Expression Matching, Wildcard Matching, and Minimum ASCII Delete Sum.</p>
+<p><strong>Longest palindromic subsequence:</strong> LCS of <code>s</code> and its reverse. <strong>Longest palindromic substring:</strong> expand around each of the <code>2n - 1</code> centers, O(n^2), no table needed.</p>
+<h3>Knapsack family</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+<th>Loop over capacity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0/1</strong></td>
+<td>each item used at most once</td>
+<td><strong>downwards</strong> (so the item is not reused)</td>
+</tr>
+<tr>
+<td><strong>Unbounded</strong></td>
+<td>each item unlimited</td>
+<td><strong>upwards</strong> (so the item can be reused)</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">knapsack_01</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">W</span><span class="p">):</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">W</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>                         <span class="c1"># dp[c] = best value with capacity c</span>
+    <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">w</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>          <span class="c1"># downwards!</span>
+            <span class="n">dp</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="n">dp</span><span class="p">[</span><span class="n">c</span> <span class="o">-</span> <span class="n">w</span><span class="p">]</span> <span class="o">+</span> <span class="n">v</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="n">W</span><span class="p">]</span>
+</code></pre>
+<p><strong>Subset sum / Partition Equal Subset Sum</strong> is 0/1 knapsack with booleans:</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">can_partition</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">total</span> <span class="o">%</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">total</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="n">target</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">dp</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="ow">or</span> <span class="n">dp</span><span class="p">[</span><span class="n">c</span> <span class="o">-</span> <span class="n">x</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="n">target</span><span class="p">]</span>
+</code></pre>
+<p>Target Sum reduces to subset sum: if <code>P</code> is the subset taking <code>+</code> and <code>N</code> takes <code>-</code>, then <code>P - N = target</code> and <code>P + N = total</code>, so <code>P = (total + target) / 2</code>.</p>
+<p><strong>Coin Change II (number of ways).</strong> The loop order decides whether you count combinations or permutations:</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">change</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">coins</span><span class="p">):</span>             <span class="c1"># combinations: coins OUTER</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">amount</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coins</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">amount</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">dp</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">+=</span> <span class="n">dp</span><span class="p">[</span><span class="n">a</span> <span class="o">-</span> <span class="n">c</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="n">amount</span><span class="p">]</span>
+</code></pre>
+<p>Swap the loops (amounts outer, coins inner) and you count ordered sequences (Combination Sum IV).</p>
+<h3>State machine DP: stock problems</h3>
+<p>When the state includes a mode (holding, not holding, cooldown, transactions used), model each mode as a variable.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">max_profit_cooldown</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
+    <span class="n">hold</span><span class="p">,</span> <span class="n">sold</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prices</span><span class="p">:</span>
+        <span class="n">prev_sold</span> <span class="o">=</span> <span class="n">sold</span>
+        <span class="n">sold</span> <span class="o">=</span> <span class="n">hold</span> <span class="o">+</span> <span class="n">p</span>                 <span class="c1"># sell today</span>
+        <span class="n">hold</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">hold</span><span class="p">,</span> <span class="n">rest</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span>      <span class="c1"># keep holding, or buy today</span>
+        <span class="n">rest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="n">prev_sold</span><span class="p">)</span>     <span class="c1"># stay idle (cooldown over)</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">sold</span><span class="p">,</span> <span class="n">rest</span><span class="p">)</span>
+</code></pre>
+<p>General form: <code>dp[day][k][holding]</code>. Variants: one transaction, unlimited transactions, at most k transactions, with cooldown, with fee.</p>
+<h3>Interval DP</h3>
+<p><code>dp[i][j]</code> is the answer for the segment <code>i..j</code>; iterate by <strong>increasing length</strong> and split at every point <code>k</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">max_coins</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>                    <span class="c1"># Burst Balloons</span>
+    <span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>    <span class="c1"># dp[i][j]: best for balloons strictly between i and j</span>
+    <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">length</span><span class="p">):</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="n">length</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>   <span class="c1"># k is the LAST balloon burst in (i, j)</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">],</span>
+                               <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">+</span> <span class="n">dp</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">nums</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">nums</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">dp</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+</code></pre>
+<p>The insight: think of <code>k</code> as the <strong>last</strong> one to burst, so the left and right sides become independent. Related: Matrix Chain Multiplication, Minimum Cost to Merge Stones, Palindrome Partitioning II, Strange Printer.</p>
+<h3>Tree DP</h3>
+<p>Return a tuple of states per subtree.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">rob_tree</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>                     <span class="c1"># House Robber III</span>
+    <span class="k">def</span> <span class="nf">go</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>                 <span class="c1"># (best if node robbed, best if node skipped)</span>
+        <span class="n">lr</span><span class="p">,</span> <span class="n">ls</span> <span class="o">=</span> <span class="n">go</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">)</span>
+        <span class="n">rr</span><span class="p">,</span> <span class="n">rs</span> <span class="o">=</span> <span class="n">go</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+        <span class="n">rob</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">val</span> <span class="o">+</span> <span class="n">ls</span> <span class="o">+</span> <span class="n">rs</span>
+        <span class="n">skip</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">lr</span><span class="p">,</span> <span class="n">ls</span><span class="p">)</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">rr</span><span class="p">,</span> <span class="n">rs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">rob</span><span class="p">,</span> <span class="n">skip</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">go</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>
+</code></pre>
+<h3>Bitmask DP</h3>
+<p>When <code>n &lt;= 20</code> and the state is "which items are used", encode the set as an integer.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">tsp</span><span class="p">(</span><span class="n">dist</span><span class="p">):</span>                          <span class="c1"># shortest tour visiting all nodes, starting at 0</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dist</span><span class="p">)</span>
+    <span class="n">INF</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[[</span><span class="n">INF</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">n</span><span class="p">)]</span>     <span class="c1"># dp[mask][i]: visited `mask`, now at i</span>
+    <span class="n">dp</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">mask</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">n</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">dp</span><span class="p">[</span><span class="n">mask</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">INF</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">mask</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">mask</span> <span class="o">&gt;&gt;</span> <span class="n">j</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">nm</span> <span class="o">=</span> <span class="n">mask</span> <span class="o">|</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">j</span><span class="p">)</span>
+                <span class="n">dp</span><span class="p">[</span><span class="n">nm</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">nm</span><span class="p">][</span><span class="n">j</span><span class="p">],</span> <span class="n">dp</span><span class="p">[</span><span class="n">mask</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">dist</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">])</span>
+    <span class="n">full</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">n</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">dp</span><span class="p">[</span><span class="n">full</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">dist</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+</code></pre>
+<p>Complexity O(2^n * n^2). Also: Partition to K Equal Sum Subsets, Shortest Path Visiting All Nodes, Assign Tasks.</p>
+<h3>How to recognise and design DP</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Likely shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One sequence, decisions per element</td>
+<td>1D: <code>dp[i]</code></td>
+</tr>
+<tr>
+<td>Two sequences, align or compare</td>
+<td>2D: <code>dp[i][j]</code> over prefixes</td>
+</tr>
+<tr>
+<td>Choose items under a capacity</td>
+<td>knapsack</td>
+</tr>
+<tr>
+<td>Best way to split or merge a range</td>
+<td>interval DP</td>
+</tr>
+<tr>
+<td>Modes or phases</td>
+<td>state machine</td>
+</tr>
+<tr>
+<td>Subsets of a small set</td>
+<td>bitmask</td>
+</tr>
+<tr>
+<td>Tree with per-node choices</td>
+<td>tree DP returning tuples</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Debugging DP:</strong> write the recurrence as a recursion first, test small inputs, then check the base cases and the fill order. Wrong answers usually come from a wrong state definition, a missing base case, or a wrong loop direction.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Defining the state without a precise sentence of what it means.</li>
+<li>Initialising with <code>0</code> where you need <code>inf</code> (minimisation) or <code>-inf</code> (maximisation).</li>
+<li>Knapsack loop direction mixed up (reusing items accidentally).</li>
+<li>Combinations versus permutations loop order.</li>
+<li>Forgetting that <code>dp[i]</code> might need <code>i - 1</code> and <code>i - 2</code>, so base cases must cover both.</li>
+<li>Using a global memo across test cases without clearing it.</li>
+</ul>
+<h3>Practice</h3>
+<p>Climbing Stairs, House Robber (I, II, III), Maximum Subarray, Coin Change (I, II), Longest Increasing Subsequence, Word Break, Unique Paths, Minimum Path Sum, Longest Common Subsequence, Edit Distance, Partition Equal Subset Sum, Target Sum, Best Time to Buy and Sell Stock (all variants), Burst Balloons, Longest Palindromic Subsequence, Regular Expression Matching.</p>
+<hr/>
+<h2 data-search="Chapter 13. Greedy Algorithms" id="part-4-section-2">Chapter 13. Greedy Algorithms</h2><figure class="sketch" data-diagram="13"><figcaption><span>Worked sketch</span><h3>Interval scheduling · earliest finish</h3><p>An earlier finish leaves at least as much room for later intervals.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Interval scheduling · earliest finish. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>candidates: [1, 3], [2, 5], [3, 4]</pre><p data-frame="">Sort by finish time. Allow intervals to touch at an endpoint.</p></li><li><strong>Step 2</strong><pre>take [1, 3] → take [3, 4]</pre><p data-frame="">Both fit. The [2, 5] interval overlaps a chosen interval.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Making the locally best choice at each step provably leads to a global optimum</li>
+<li>Scheduling, intervals, covering, "minimum number of..." with a clear ordering</li>
+<li>Often the DP is overkill because a <strong>sort</strong> plus a single pass is enough</li>
+</ul>
+<h3>Core idea</h3>
+<p>Greedy skips exploring alternatives. It is only valid when you can argue that <strong>taking the best local choice never hurts</strong>. The standard proof is an <strong>exchange argument</strong>: take any optimal solution that differs from the greedy one at the first step, and show you can swap in the greedy choice without making things worse.</p>
+<p>If you cannot justify the greedy step, it is probably wrong. Test it against small counterexamples (coin change with coins <code>[1, 3, 4]</code> and amount <code>6</code> breaks "take the biggest coin").</p>
+<h3>Pattern 1: Interval scheduling (sort by end time)</h3>
+<p>To fit the maximum number of non-overlapping intervals, always keep the one that <strong>finishes earliest</strong>: it leaves the most room.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">erase_overlap_intervals</span><span class="p">(</span><span class="n">intervals</span><span class="p">):</span>
+    <span class="n">intervals</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">keep</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>
+            <span class="n">keep</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">end</span> <span class="o">=</span> <span class="n">e</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">intervals</span><span class="p">)</span> <span class="o">-</span> <span class="n">keep</span>               <span class="c1"># removals needed</span>
+</code></pre>
+<p>Related: Minimum Number of Arrows to Burst Balloons (sort by end), Meeting Rooms.</p>
+<h3>Pattern 2: Merge intervals (sort by start)</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">merge_intervals</span><span class="p">(</span><span class="n">intervals</span><span class="p">):</span>
+    <span class="n">intervals</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">res</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">&lt;=</span> <span class="n">res</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">res</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">e</span><span class="p">)</span>    <span class="c1"># overlaps: extend</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">s</span><span class="p">,</span> <span class="n">e</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Insert Interval and Interval List Intersections follow the same sweep.</p>
+<h3>Pattern 3: Reachability and coverage</h3>
+<p><strong>Jump Game:</strong> track the farthest index reachable.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">can_jump</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">reach</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="n">reach</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">reach</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">reach</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">True</span>
+</code></pre>
+<p><strong>Jump Game II (minimum jumps):</strong> BFS over "layers" with a greedy frontier.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">jump</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">jumps</span> <span class="o">=</span> <span class="n">cur_end</span> <span class="o">=</span> <span class="n">farthest</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">farthest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">farthest</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">cur_end</span><span class="p">:</span>
+            <span class="n">jumps</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">cur_end</span> <span class="o">=</span> <span class="n">farthest</span>
+    <span class="k">return</span> <span class="n">jumps</span>
+</code></pre>
+<h3>Pattern 4: Gas station (the running-total insight)</h3>
+<p>If total gas &gt;= total cost, a solution exists. The start is right after the point where the running tank last went negative.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">can_complete_circuit</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">cost</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">gas</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">sum</span><span class="p">(</span><span class="n">cost</span><span class="p">):</span>
+        <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="n">tank</span> <span class="o">=</span> <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">gas</span><span class="p">)):</span>
+        <span class="n">tank</span> <span class="o">+=</span> <span class="n">gas</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">cost</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">tank</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">start</span><span class="p">,</span> <span class="n">tank</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">start</span>
+</code></pre>
+<h3>Pattern 5: Sort, then match</h3>
+<p>Assign Cookies (smallest cookie that satisfies the least greedy child), Two City Scheduling (sort by <code>costA - costB</code>), Boats to Save People (two pointers: heaviest with lightest), Queue Reconstruction by Height.</p>
+<h3>Pattern 6: Greedy with a heap</h3>
+<p>Always pick the best available item from a dynamic set (Chapter 8): Task Scheduler, Reorganize String, IPO, Merge Stones with Huffman-style combining (always merge the two smallest).</p>
+<h3>Pattern 7: Greedy on strings and digits</h3>
+<p>Partition Labels (extend the segment to the farthest last occurrence), Remove K Digits (monotonic stack), Largest Number (custom sort by <code>a+b &gt; b+a</code>), Valid Parenthesis String (track a range of possible open counts).</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">partition_labels</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">last</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">)}</span>
+    <span class="n">res</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">last</span><span class="p">[</span><span class="n">c</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">end</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<h3>Greedy versus DP</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Greedy</th>
+<th>DP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One choice per step, never reconsidered</td>
+<td>Considers all choices, keeps the best</td>
+</tr>
+<tr>
+<td>Needs a proof</td>
+<td>Always correct if the state is right</td>
+</tr>
+<tr>
+<td>Usually O(n log n) from a sort</td>
+<td>Usually O(n^2) or more</td>
+</tr>
+</tbody>
+</table></div>
+<p>When unsure, write a DP and brute-force check your greedy against it on small random inputs.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Choosing the wrong sort key (start versus end time matters).</li>
+<li>Skipping the correctness check: greedy "feels right" but fails on edge cases.</li>
+<li>Not handling ties in the sort.</li>
+</ul>
+<h3>Practice</h3>
+<p>Jump Game (I, II), Gas Station, Non-overlapping Intervals, Merge Intervals, Insert Interval, Minimum Number of Arrows, Partition Labels, Assign Cookies, Queue Reconstruction by Height, Task Scheduler, Remove K Digits, Largest Number.</p>
+<hr/>
+<h2 data-search="Chapter 14. Tries (Prefix Trees)" id="part-4-section-3">Chapter 14. Tries (Prefix Trees)</h2><figure class="sketch" data-diagram="14"><figcaption><span>Worked sketch</span><h3>Trie · share the prefix</h3><p>A terminal marker distinguishes a full word from a prefix.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Trie · share the prefix. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>root → c → a → t*</pre><p data-frame="">Insert cat. Mark t as the end of a word.</p></li><li><strong>Step 2</strong><pre>root → c → a → r*</pre><p data-frame="">Insert car. Reuse c and a. Add a second branch under a.</p></li><li><strong>Step 3</strong><pre>prefix ca: yes    word ca: no</pre><p data-frame="">The path exists, but a has no terminal marker.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Many string queries by <strong>prefix</strong>: autocomplete, spell check, word dictionaries</li>
+<li>Searching a grid or text against a <strong>set of words</strong> at once (Word Search II)</li>
+<li>Maximum XOR queries (binary trie)</li>
+</ul>
+<h3>Core idea</h3>
+<p>A trie stores strings character by character along a tree path, so words that share a prefix share nodes. Lookup, insert, and prefix check cost O(length of the word), independent of how many words are stored.</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">TrieNode</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">children</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">is_end</span> <span class="o">=</span> <span class="kc">False</span>
+
+<span class="k">class</span> <span class="nc">Trie</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="n">TrieNode</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">insert</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">word</span><span class="p">):</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span>
+        <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">word</span><span class="p">:</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="n">TrieNode</span><span class="p">())</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">is_end</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="k">def</span> <span class="nf">_walk</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">s</span><span class="p">):</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span>
+        <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">ch</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">node</span>
+
+    <span class="k">def</span> <span class="nf">search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">word</span><span class="p">):</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_walk</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">node</span> <span class="ow">and</span> <span class="n">node</span><span class="o">.</span><span class="n">is_end</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">starts_with</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_walk</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</code></pre>
+<p>Use a dict for children for any alphabet; use a 26-length list when the alphabet is lowercase letters only (faster, more memory).</p>
+<h3>Variants</h3>
+<ul>
+<li><strong>Counts at nodes:</strong> store how many words pass through a node to answer "how many words have this prefix" (Map Sum Pairs).</li>
+<li><strong>Wildcards:</strong> <code>.</code> matches any character; recurse into all children at that position (Design Add and Search Words).</li>
+<li><strong>Store the whole word at the end node</strong> so that you can collect results without rebuilding strings.</li>
+</ul>
+<h3>Word Search II: trie plus backtracking</h3>
+<p>Instead of searching the board once per word, walk the board with a trie so that all words are searched simultaneously and dead prefixes are pruned.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">find_words</span><span class="p">(</span><span class="n">board</span><span class="p">,</span> <span class="n">words</span><span class="p">):</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">TrieNode</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">root</span>
+        <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">w</span><span class="p">:</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="n">TrieNode</span><span class="p">())</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">word</span> <span class="o">=</span> <span class="n">w</span>                          <span class="c1"># store the full word at the end</span>
+    <span class="n">root</span><span class="o">.</span><span class="n">word</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">R</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">board</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">board</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">dfs</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+        <span class="n">ch</span> <span class="o">=</span> <span class="n">board</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">nxt</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">nxt</span><span class="p">,</span> <span class="s1">'word'</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">nxt</span><span class="o">.</span><span class="n">word</span><span class="p">)</span>
+            <span class="n">nxt</span><span class="o">.</span><span class="n">word</span> <span class="o">=</span> <span class="kc">None</span>                    <span class="c1"># avoid duplicate results</span>
+        <span class="n">board</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'#'</span>
+        <span class="k">for</span> <span class="n">dr</span><span class="p">,</span> <span class="n">dc</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">)):</span>
+            <span class="n">nr</span><span class="p">,</span> <span class="n">nc</span> <span class="o">=</span> <span class="n">r</span> <span class="o">+</span> <span class="n">dr</span><span class="p">,</span> <span class="n">c</span> <span class="o">+</span> <span class="n">dc</span>
+            <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nr</span> <span class="o">&lt;</span> <span class="n">R</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nc</span> <span class="o">&lt;</span> <span class="n">C</span> <span class="ow">and</span> <span class="n">board</span><span class="p">[</span><span class="n">nr</span><span class="p">][</span><span class="n">nc</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'#'</span><span class="p">:</span>
+                <span class="n">dfs</span><span class="p">(</span><span class="n">nr</span><span class="p">,</span> <span class="n">nc</span><span class="p">,</span> <span class="n">nxt</span><span class="p">)</span>
+        <span class="n">board</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">ch</span>
+
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">R</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">C</span><span class="p">):</span>
+            <span class="n">dfs</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<h3>Binary trie: maximum XOR of two numbers</h3>
+<p>Insert numbers bit by bit (from the highest bit). For each number, greedily walk toward the <strong>opposite</strong> bit at every level.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">find_maximum_xor</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">root</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">node</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">root</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">bit</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+            <span class="n">want</span> <span class="o">=</span> <span class="n">bit</span> <span class="o">^</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">want</span> <span class="ow">in</span> <span class="n">node</span><span class="p">:</span>
+                <span class="n">cur</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span>
+                <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="p">[</span><span class="n">want</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="p">[</span><span class="n">bit</span><span class="p">]</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<h3>Trie versus hash set</h3>
+<p>A hash set answers "is this exact word present" in O(L) as well. Choose a trie when you need <strong>prefix queries</strong>, <strong>ordered/lexicographic enumeration</strong>, or <strong>shared-prefix pruning</strong> during search.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Forgetting <code>is_end</code>, so <code>search("app")</code> wrongly returns true after inserting only <code>"apple"</code>.</li>
+<li>Memory blow-up with large alphabets and list-based children.</li>
+<li>In Word Search II, not pruning found words from the trie (repeated results and slow search).</li>
+</ul>
+<h3>Practice</h3>
+<p>Implement Trie, Design Add and Search Words, Word Search II, Replace Words, Longest Word in Dictionary, Map Sum Pairs, Maximum XOR of Two Numbers, Search Suggestions System.</p>
+<hr/>
+<h2 data-search="Chapter 15. Bit Manipulation" id="part-4-section-4">Chapter 15. Bit Manipulation</h2>
+<h3>When to use it</h3>
+<ul>
+<li>Constant memory tricks with parity or pairing (XOR)</li>
+<li>Subsets of small sets (<code>n &lt;= 20</code>)</li>
+<li>Powers of two, counting set bits, flags</li>
+<li>Problems stating "without extra space" or "bitwise"</li>
+</ul>
+<h3>Operators</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Op</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a &amp; b</code></td>
+<td>AND</td>
+<td>keep bits set in both</td>
+</tr>
+<tr>
+<td><code>a \| b</code></td>
+<td>OR</td>
+<td>set bits set in either</td>
+</tr>
+<tr>
+<td><code>a ^ b</code></td>
+<td>XOR</td>
+<td>bits that differ</td>
+</tr>
+<tr>
+<td><code>~a</code></td>
+<td>NOT</td>
+<td>flip all bits</td>
+</tr>
+<tr>
+<td><code>a &lt;&lt; k</code></td>
+<td>shift left</td>
+<td>multiply by 2^k</td>
+</tr>
+<tr>
+<td><code>a &gt;&gt; k</code></td>
+<td>shift right</td>
+<td>floor-divide by 2^k</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Essential identities and tricks</h3>
+<pre><code class="language-python"><span class="n">x</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>         <span class="c1"># clears the lowest set bit</span>
+<span class="n">x</span> <span class="o">&amp;</span> <span class="o">-</span><span class="n">x</span>              <span class="c1"># isolates the lowest set bit</span>
+<span class="n">x</span> <span class="o">^</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">0</span>          <span class="c1"># anything XOR itself is 0</span>
+<span class="n">x</span> <span class="o">^</span> <span class="mi">0</span> <span class="o">==</span> <span class="n">x</span>          <span class="c1"># XOR with 0 changes nothing</span>
+<span class="p">(</span><span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>        <span class="c1"># read bit i</span>
+<span class="n">x</span> <span class="o">|</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span><span class="p">)</span>        <span class="c1"># set bit i</span>
+<span class="n">x</span> <span class="o">&amp;</span> <span class="o">~</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span><span class="p">)</span>       <span class="c1"># clear bit i</span>
+<span class="n">x</span> <span class="o">^</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span><span class="p">)</span>        <span class="c1"># toggle bit i</span>
+<span class="n">x</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">x</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>      <span class="c1"># x is a power of two</span>
+</code></pre>
+<p>XOR is commutative and associative and is its own inverse, so <strong>pairs cancel</strong>.</p>
+<h3>XOR patterns</h3>
+<p><strong>Single Number</strong> (every element appears twice except one):</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">single_number</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">^=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p><strong>Two single numbers</strong> (all others appear twice): XOR everything to get <code>a ^ b</code>; pick any set bit of that value (<code>diff &amp; -diff</code>); that bit splits the numbers into two groups, each containing one of <code>a</code> and <code>b</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">single_number_iii</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">xor</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">xor</span> <span class="o">^=</span> <span class="n">x</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="n">xor</span> <span class="o">&amp;</span> <span class="o">-</span><span class="n">xor</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">&amp;</span> <span class="n">low</span><span class="p">:</span>
+            <span class="n">a</span> <span class="o">^=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">xor</span> <span class="o">^</span> <span class="n">a</span><span class="p">]</span>
+</code></pre>
+<p><strong>Missing number:</strong> XOR all indices <code>0..n</code> with all values; or use the sum formula.</p>
+<h3>Counting bits</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">count_bits</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>                         <span class="c1"># number of 1-bits for 0..n</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">dp</span><span class="p">[</span><span class="n">i</span> <span class="o">&gt;&gt;</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>       <span class="c1"># drop the last bit, add it back</span>
+    <span class="k">return</span> <span class="n">dp</span>
+
+<span class="k">def</span> <span class="nf">hamming_weight</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>                     <span class="c1"># Kernighan's: one iteration per set bit</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">x</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">&amp;=</span> <span class="n">x</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">c</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">c</span>
+</code></pre>
+<p>Python also has <code>int.bit_count()</code> (3.10+).</p>
+<h3>Subsets with a bitmask</h3>
+<p>Every integer from <code>0</code> to <code>2^n - 1</code> is a subset: bit <code>i</code> set means element <code>i</code> is chosen.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">subsets_mask</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[[</span><span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">mask</span> <span class="o">&gt;&gt;</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">mask</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">n</span><span class="p">)]</span>
+</code></pre>
+<p><strong>Enumerate submasks of <code>mask</code>:</strong></p>
+<pre><code class="language-python"><span class="n">sub</span> <span class="o">=</span> <span class="n">mask</span>
+<span class="k">while</span> <span class="n">sub</span><span class="p">:</span>
+    <span class="c1"># use sub</span>
+    <span class="n">sub</span> <span class="o">=</span> <span class="p">(</span><span class="n">sub</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">mask</span>
+<span class="c1"># then handle the empty submask (0) separately if needed</span>
+</code></pre>
+<p>This underlies bitmask DP (Chapter 12).</p>
+<h3>Other classic problems</h3>
+<ul>
+<li><strong>Reverse Bits / Swap bits:</strong> shift and mask loops.</li>
+<li><strong>Sum of Two Integers (no <code>+</code>):</strong> <code>a ^ b</code> is the sum without carry, <code>(a &amp; b) &lt;&lt; 1</code> is the carry; repeat until the carry is 0 (in Python, mask to 32 bits to handle negatives).</li>
+<li><strong>Divide Two Integers:</strong> repeated doubling with shifts.</li>
+<li><strong>Gray code:</strong> <code>i ^ (i &gt;&gt; 1)</code>.</li>
+<li><strong>Bitwise AND of a range:</strong> the answer is the common binary prefix of the two ends.</li>
+</ul>
+<h3>Pitfalls</h3>
+<ul>
+<li>Operator precedence: <code>x &amp; 1 == 0</code> parses as <code>x &amp; (1 == 0)</code>. Always parenthesise: <code>(x &amp; 1) == 0</code>.</li>
+<li>Python integers are unbounded, so <code>~x</code> is <code>-x - 1</code> and there is no fixed overflow; mask with <code>0xFFFFFFFF</code> to emulate 32-bit behaviour.</li>
+<li>Right shift of negative numbers is arithmetic (sign-extending) in Python.</li>
+</ul>
+<h3>Practice</h3>
+<p>Single Number (I, II, III), Number of 1 Bits, Counting Bits, Power of Two, Missing Number, Reverse Bits, Sum of Two Integers, Subsets, Maximum XOR of Two Numbers, Bitwise AND of Numbers Range.</p>
+<hr/>
+<h2 data-search="Chapter 16. A few more tools worth knowing" id="part-4-section-5">Chapter 16. A few more tools worth knowing</h2>
+<h3>16.1 Fenwick tree (Binary Indexed Tree)</h3>
+<p>Supports <strong>point update</strong> and <strong>prefix sum query</strong> in O(log n), both interleaved. It fills the gap left by prefix sums (static) and difference arrays (updates only).</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">Fenwick</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="n">n</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>             <span class="c1"># 1-indexed</span>
+
+    <span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">delta</span><span class="p">):</span>               <span class="c1"># a[i] += delta, i from 1</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">delta</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="o">-</span><span class="n">i</span>                    <span class="c1"># jump to the next node responsible for i</span>
+
+    <span class="k">def</span> <span class="nf">prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>                   <span class="c1"># sum of a[1..i]</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">s</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">i</span> <span class="o">-=</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="o">-</span><span class="n">i</span>                    <span class="c1"># strip the lowest set bit</span>
+        <span class="k">return</span> <span class="n">s</span>
+
+    <span class="k">def</span> <span class="nf">range_sum</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+</code></pre>
+<p>Typical uses: Range Sum Query (Mutable), counting inversions, Count of Smaller Numbers After Self (with coordinate compression). When you need range updates plus range queries, or min/max/other merges, use a <strong>segment tree</strong>.</p>
+<h3>16.2 Segment tree (sketch)</h3>
+<p>A tree where each node stores the aggregate (sum, min, max, gcd) of a range. Query and update are O(log n). The iterative bottom-up version is short:</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">SegTree</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">+</span> <span class="n">a</span><span class="p">[:]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="n">i</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">i</span> <span class="o">//=</span> <span class="mi">2</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span>                 <span class="c1"># sum over [l, r)</span>
+        <span class="n">res</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">l</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">r</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span>
+        <span class="k">while</span> <span class="n">l</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">l</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span> <span class="n">res</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">l</span><span class="p">];</span> <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">r</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span> <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">res</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+            <span class="n">l</span> <span class="o">//=</span> <span class="mi">2</span><span class="p">;</span> <span class="n">r</span> <span class="o">//=</span> <span class="mi">2</span>
+        <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Swap <code>+</code> for <code>min</code>/<code>max</code> (with the proper identity) for other aggregates. Range updates need lazy propagation.</p>
+<h3>16.3 KMP: string matching in O(n + m)</h3>
+<p>The failure function <code>pi[i]</code> is the length of the longest proper prefix of <code>p[:i+1]</code> that is also a suffix. On a mismatch, fall back to <code>pi[j-1]</code> instead of restarting.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">build_pi</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="n">pi</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)):</span>
+        <span class="k">while</span> <span class="n">k</span> <span class="ow">and</span> <span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">!=</span> <span class="n">p</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span>
+            <span class="n">k</span> <span class="o">=</span> <span class="n">pi</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">p</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span>
+            <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">pi</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">k</span>
+    <span class="k">return</span> <span class="n">pi</span>
+
+<span class="k">def</span> <span class="nf">kmp_search</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">pi</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">build_pi</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">k</span> <span class="ow">and</span> <span class="n">ch</span> <span class="o">!=</span> <span class="n">p</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span>
+            <span class="n">k</span> <span class="o">=</span> <span class="n">pi</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">ch</span> <span class="o">==</span> <span class="n">p</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span>
+            <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">i</span> <span class="o">-</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+</code></pre>
+<p>Also used for the shortest repeating period of a string (<code>len(p) - pi[-1]</code>) and Shortest Palindrome. Alternatives: <strong>rolling hash (Rabin-Karp)</strong> for multiple pattern or substring-equality checks, and the <strong>Z-algorithm</strong>.</p>
+<h3>16.4 Sorting you should be able to write</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Time</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merge sort</td>
+<td>O(n log n)</td>
+<td>stable, also counts inversions</td>
+</tr>
+<tr>
+<td>Quicksort</td>
+<td>O(n log n) avg, O(n^2) worst</td>
+<td>in place; random pivot</td>
+</tr>
+<tr>
+<td>Heap sort</td>
+<td>O(n log n)</td>
+<td>in place, not stable</td>
+</tr>
+<tr>
+<td>Counting / bucket / radix</td>
+<td>O(n + k)</td>
+<td>when keys are small integers</td>
+</tr>
+<tr>
+<td>Quickselect</td>
+<td>O(n) average</td>
+<td>k-th element without full sort</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python"><span class="kn">import</span> <span class="nn">random</span>
+
+<span class="k">def</span> <span class="nf">quickselect</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>                      <span class="c1"># k-th smallest, 0-indexed</span>
+    <span class="n">pivot</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="n">lo</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">pivot</span><span class="p">]</span>
+    <span class="n">mid</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span> <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="n">pivot</span><span class="p">]</span>
+    <span class="n">hi</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">pivot</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">lo</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">quickselect</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">lo</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">mid</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">pivot</span>
+    <span class="k">return</span> <span class="n">quickselect</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">k</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">lo</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">mid</span><span class="p">))</span>
+</code></pre>
+<h3>16.5 Math toolkit</h3>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">math</span> <span class="kn">import</span> <span class="n">gcd</span>
+
+<span class="k">def</span> <span class="nf">sieve</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>                               <span class="c1"># primes up to n</span>
+    <span class="n">is_p</span> <span class="o">=</span> <span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">is_p</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">is_p</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+                <span class="n">is_p</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">is_p</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="p">]</span>
+
+<span class="k">def</span> <span class="nf">power</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">exp</span><span class="p">,</span> <span class="n">mod</span><span class="p">):</span>                  <span class="c1"># fast exponentiation, same as pow(base, exp, mod)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">base</span> <span class="o">%=</span> <span class="n">mod</span>
+    <span class="k">while</span> <span class="n">exp</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">exp</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">res</span> <span class="o">*</span> <span class="n">base</span> <span class="o">%</span> <span class="n">mod</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">base</span> <span class="o">*</span> <span class="n">base</span> <span class="o">%</span> <span class="n">mod</span>
+        <span class="n">exp</span> <span class="o">&gt;&gt;=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Also: modular inverse via <code>pow(a, -1, mod)</code> (Python 3.8+, mod prime or coprime), <code>lcm = a * b // gcd(a, b)</code>, and Reservoir Sampling for choosing uniformly from a stream.</p>
+<hr/>
+<h2 data-search="The Final Cheat Sheet: problem signal to technique" id="part-4-section-6">The Final Cheat Sheet: problem signal to technique</h2>
+<h3>By input shape</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Input / keyword</th>
+<th>First thing to try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sorted array, find pair/target</td>
+<td>two pointers or binary search</td>
+</tr>
+<tr>
+<td>Contiguous subarray/substring, longest/shortest/fixed length</td>
+<td>sliding window</td>
+</tr>
+<tr>
+<td>Subarray sum with negatives, or many range sums</td>
+<td>prefix sum (+ hash map)</td>
+</tr>
+<tr>
+<td>Many range updates, one read</td>
+<td>difference array</td>
+</tr>
+<tr>
+<td>Next greater/smaller element</td>
+<td>monotonic stack</td>
+</tr>
+<tr>
+<td>Window max/min</td>
+<td>monotonic deque</td>
+</tr>
+<tr>
+<td>Top k, running median, merge k</td>
+<td>heap</td>
+</tr>
+<tr>
+<td>"Have I seen this", pair finder, grouping</td>
+<td>hash map / set</td>
+</tr>
+<tr>
+<td>Linked list: middle, cycle, k-th from end</td>
+<td>fast/slow pointers</td>
+</tr>
+<tr>
+<td>Reverse, reorder, merge lists</td>
+<td>dummy head + pointer rewiring</td>
+</tr>
+<tr>
+<td>Prefix queries over many strings</td>
+<td>trie</td>
+</tr>
+<tr>
+<td>Tree</td>
+<td>recursion: traverse vs decompose; BFS for levels</td>
+</tr>
+<tr>
+<td>Grid / connectivity / flood</td>
+<td>DFS or BFS, union-find if dynamic</td>
+</tr>
+<tr>
+<td>Fewest steps, unweighted</td>
+<td>BFS (multi-source if many starts)</td>
+</tr>
+<tr>
+<td>Weighted shortest path</td>
+<td>Dijkstra (no negatives), Bellman-Ford (negatives / step limit)</td>
+</tr>
+<tr>
+<td>Dependencies / ordering</td>
+<td>topological sort</td>
+</tr>
+<tr>
+<td>Connect everything cheaply</td>
+<td>MST (Kruskal / Prim)</td>
+</tr>
+<tr>
+<td>Enumerate all arrangements / subsets</td>
+<td>backtracking</td>
+</tr>
+<tr>
+<td>Count/min/max with overlapping subproblems</td>
+<td>dynamic programming</td>
+</tr>
+<tr>
+<td>Minimum/maximum with a provable local rule</td>
+<td>greedy (sort + sweep)</td>
+</tr>
+<tr>
+<td>Search space has a monotonic yes/no check</td>
+<td>binary search on the answer</td>
+</tr>
+<tr>
+<td>Pairs cancel, parity, subsets of tiny sets</td>
+<td>bit manipulation</td>
+</tr>
+<tr>
+<td>Point updates + range queries</td>
+<td>Fenwick / segment tree</td>
+</tr>
+</tbody>
+</table></div>
+<h3>By constraint size</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>n</th>
+<th>Think</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&lt;= 10</td>
+<td>permutations, brute-force backtracking</td>
+</tr>
+<tr>
+<td>&lt;= 20</td>
+<td>subsets, bitmask DP</td>
+</tr>
+<tr>
+<td>&lt;= 500</td>
+<td>O(n^3): Floyd-Warshall, interval DP</td>
+</tr>
+<tr>
+<td>&lt;= 5,000</td>
+<td>O(n^2): 2D DP</td>
+</tr>
+<tr>
+<td>&lt;= 10^5</td>
+<td>O(n log n): sort, heap, binary search, segment tree</td>
+</tr>
+<tr>
+<td>&lt;= 10^6</td>
+<td>O(n): hash, window, two pointers, prefix sum</td>
+</tr>
+</tbody>
+</table></div>
+<h3>The universal playbook</h3>
+<ol>
+<li><strong>Understand:</strong> restate it, work small examples, note constraints.</li>
+<li><strong>Brute force:</strong> state it and its complexity.</li>
+<li><strong>Find the waste:</strong> repeated work, redundant scanning, unexplored pruning.</li>
+<li><strong>Match a pattern:</strong> use the tables above.</li>
+<li><strong>Code the template</strong>, then adapt the pieces (state, condition, transition).</li>
+<li><strong>Test:</strong> empty input, single element, duplicates, negatives, maximum size.</li>
+<li><strong>Trace</strong> one example by hand before submitting.</li>
+</ol>
+<h3>Recognising the same idea in different clothes</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Core idea</th>
+<th>Where it shows up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Update incrementally instead of recomputing"</td>
+<td>sliding window, prefix sum, rolling hash, difference array</td>
+</tr>
+<tr>
+<td>"Discard what can never be the answer"</td>
+<td>two pointers, monotonic stack/deque, heap eviction, greedy</td>
+</tr>
+<tr>
+<td>"Remember what you have computed"</td>
+<td>hash map, memoization, DP, DSU path compression</td>
+</tr>
+<tr>
+<td>"Halve the search space"</td>
+<td>binary search, segment tree, divide and conquer</td>
+</tr>
+<tr>
+<td>"Make a choice, recurse, undo"</td>
+<td>backtracking, DFS, tree traversal</td>
+</tr>
+<tr>
+<td>"Process in the right order"</td>
+<td>topological sort, sorting before greedy, DP fill order</td>
+</tr>
+</tbody>
+</table></div>
+<h3>A suggested study order</h3>
+<ol>
+<li>Arrays, hashing, two pointers, sliding window, binary search</li>
+<li>Stack, queue, linked list</li>
+<li>Trees, heaps, tries</li>
+<li>Backtracking, graphs</li>
+<li>1D then 2D dynamic programming, then greedy and intervals</li>
+<li>Bit manipulation and the advanced tools in Chapter 16</li>
+</ol>
+<p>Solve 3 to 5 problems per pattern, rewriting the template <strong>from memory</strong> each time. The goal is not to memorise solutions but to make the skeleton automatic, so your attention goes to what is unique about the problem.</p>
+<hr/>
+<p><em>End of the handbook. Parts 1 to 4 together cover: two pointers, sliding window, prefix sums, binary search, linked lists, stacks and queues, hashing, heaps, trees, backtracking, graphs, dynamic programming, greedy, tries, bit manipulation, and a set of advanced tools.</em></p></section>
+<nav class="page-links" aria-label="Continue reading"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html" aria-current="page">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav></main></div>
+<script type="application/json" id="visual-data">{"12": {"values": [0, 2, 7, 11, 11], "states": [[[0, 1, 2], ["dp[0]", "dp[1]", "dp[2]", "", ""]], [[1, 2, 3], ["", "take 9", "skip 9", "best", ""]], [[2, 3, 4], ["", "", "take 3", "skip 3", "best"]]], "reveal": [3, 4, 5]}, "13": {"intervals": [[1, 3], [2, 5], [3, 4]], "states": [[[]], [[0, 2]]]}, "14": {"nodes": [["root", 60, 74], ["c", 175, 74], ["a", 290, 74], ["t*", 421, 38], ["r*", 421, 112]], "edges": [["root", "c"], ["c", "a"], ["a", "t*"], ["a", "r*"]], "states": [[["root", "c", "a", "t*"], null, ["r*"]], [["root", "c", "a", "r*"]], [["root", "c", "a"]]]}}</script><script src="diagrams.js"></script></body></html>

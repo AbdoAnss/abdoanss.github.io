@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixed Practice · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><h2>Contents</h2><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><a class="part-link" href="part-1.html#part-1">Part 1</a><ul><li><a href="part-1.html#part-1-section-1">How to use this handbook</a></li><li><a href="part-1.html#part-1-section-2">Chapter 0. Foundations</a></li><li><a href="part-1.html#part-1-section-3">Chapter 1. Two Pointers</a></li><li><a href="part-1.html#part-1-section-4">Chapter 2. Sliding Window</a></li><li><a href="part-1.html#part-1-section-5">Chapter 3. Prefix Sum and Difference Array</a></li><li><a href="part-1.html#part-1-section-6">Chapter 4. Binary Search</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-2.html#part-2">Part 2</a><ul><li><a href="part-2.html#part-2-section-1">Chapter 5. Linked Lists</a></li><li><a href="part-2.html#part-2-section-2">Chapter 6. Stacks and Queues</a></li><li><a href="part-2.html#part-2-section-3">Chapter 7. Hashing</a></li><li><a href="part-2.html#part-2-section-4">Chapter 8. Heaps and Priority Queues</a></li><li><a href="part-2.html#part-2-section-5">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-3.html#part-3">Part 3</a><ul><li><a href="part-3.html#part-3-section-1">Chapter 9. Trees</a></li><li><a href="part-3.html#part-3-section-2">Chapter 10. Backtracking</a></li><li><a href="part-3.html#part-3-section-3">Chapter 11. Graphs</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-4.html#part-4">Part 4</a><ul><li><a href="part-4.html#part-4-section-1">Chapter 12. Dynamic Programming</a></li><li><a href="part-4.html#part-4-section-2">Chapter 13. Greedy Algorithms</a></li><li><a href="part-4.html#part-4-section-3">Chapter 14. Tries (Prefix Trees)</a></li><li><a href="part-4.html#part-4-section-4">Chapter 15. Bit Manipulation</a></li><li><a href="part-4.html#part-4-section-5">Chapter 16. A few more tools worth knowing</a></li><li><a href="part-4.html#part-4-section-6">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Mixed Practice</h1><p>Try each problem aloud before revealing its hints. Explain your approach, test an edge case, and state its complexity.</p>
+<nav class="page-links" aria-label="Parts"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p><a href="arrays.html">← Arrays, Strings &amp; Search</a></p>
+<section class="track-section" id="exercise-1">
+<h2>1. Count matching ranges</h2><p>Given integers that may be negative and a target, count all nonempty contiguous ranges with that exact sum.</p><p class="exercise-example"><code>[1, -1, 1], target 1 → 3</code></p>
+<details><summary>Hint 1 · What property matters?</summary><p>Can extending the range lower its sum?</p></details>
+<details><summary>Hint 2 · How do you use it?</summary><p>Inspect pairs of prefix sums. For the current prefix P, how many earlier prefixes equal P − target?</p></details>
+<details><summary>Solution and Python</summary><h3>Prefix sums + hashing</h3><p>Enumerating ranges takes O(n²) with a running sum. Count earlier matching prefixes instead. Seed the empty prefix and look up before inserting, so empty ranges are excluded. O(n) expected time and O(n) space. Check [0, 0] with target 0 → 3.</p><pre><code class="language-python"><span class="k">def</span> <span class="nf">count_exact</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">frequency</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="n">answer</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">prefix</span> <span class="o">+=</span> <span class="n">value</span>
+        <span class="n">answer</span> <span class="o">+=</span> <span class="n">frequency</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">prefix</span> <span class="o">-</span> <span class="n">target</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">frequency</span><span class="p">[</span><span class="n">prefix</span><span class="p">]</span> <span class="o">=</span> <span class="n">frequency</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">answer</span>
+</code></pre></details>
+</section>
+<section class="track-section" id="exercise-2">
+<h2>2. Shortest qualifying range</h2><p>Given nonnegative integers and a positive target, return the shortest nonempty contiguous range length whose sum is at least the target, or 0.</p><p class="exercise-example"><code>[2, 3, 1, 2, 4, 3], target 7 → 2</code></p>
+<details><summary>Hint 1 · What property matters?</summary><p>Once a start has produced a valid range, can the same start ever produce a shorter range at a later endpoint?</p></details>
+<details><summary>Hint 2 · How do you use it?</summary><p>Expand right, then shrink left while the range remains valid. Record each candidate before removing its first element.</p></details>
+<details><summary>Solution and Python</summary><h3>Sliding window</h3><p>Trying every range takes O(n²) with a running sum. Nonnegative values make the shrink rule safe. Each pointer advances at most n times. O(n) time, O(1) space. Check [0, 0, 5] with target 5 → 1.</p><pre><code class="language-python"><span class="k">def</span> <span class="nf">shortest_at_least</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">value</span>
+        <span class="k">while</span> <span class="n">total</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">total</span> <span class="o">-=</span> <span class="n">nums</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">best</span> <span class="k">if</span> <span class="n">best</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+</code></pre></details>
+</section>
+<section class="track-section" id="exercise-3">
+<h2>3. First eligible position</h2><p>Return the first index whose value is at least the target in a sorted list, or the list length if none qualifies.</p><p class="exercise-example"><code>[1, 4, 4, 7], target 4 → 1</code></p>
+<details><summary>Hint 1 · What property matters?</summary><p>The predicate value ≥ target changes from false to true at most once.</p></details>
+<details><summary>Hint 2 · How do you use it?</summary><p>Search the half-open range [lo, hi). If mid qualifies, keep mid as a possible answer.</p></details>
+<details><summary>Solution and Python</summary><h3>Binary search</h3><p>A linear scan is O(n). Keep all positions below lo known too small and all positions from hi onward known eligible. The boundaries meet at the first eligible index. O(log n) time, O(1) space. Check [] → 0 and target 9 in [1, 4, 4, 7] → 4.</p><pre><code class="language-python"><span class="k">def</span> <span class="nf">first_eligible</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+    <span class="k">while</span> <span class="n">lo</span> <span class="o">&lt;</span> <span class="n">hi</span><span class="p">:</span>
+        <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="k">if</span> <span class="n">nums</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">lo</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">hi</span> <span class="o">=</span> <span class="n">mid</span>
+    <span class="k">return</span> <span class="n">lo</span>
+</code></pre></details>
+</section>
+<section class="track-section" id="exercise-4">
+<h2>4. Find two entries</h2><p>Given a sorted list of integers, return any two distinct indices whose values sum to the target, or None.</p><p class="exercise-example"><code>[1, 2, 4, 6, 8], target 10 → (1, 4)</code></p>
+<details><summary>Hint 1 · What property matters?</summary><p>Try the smallest and largest remaining values.</p></details>
+<details><summary>Hint 2 · How do you use it?</summary><p>If their sum is too low, the smallest value cannot pair with anything still in play.</p></details>
+<details><summary>Solution and Python</summary><h3>Two pointers</h3><p>Checking all pairs takes O(n²). Sorted order lets you discard one end each step. When the sum is too high, the largest value is too large even with the smallest partner. O(n) time, O(1) space. Check [3, 3] with target 6 → (0, 1).</p><pre><code class="language-python"><span class="k">def</span> <span class="nf">find_pair</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">left</span> <span class="o">&lt;</span> <span class="n">right</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[</span><span class="n">left</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">right</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">right</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="kc">None</span>
+</code></pre></details>
+</section>
+<section class="track-section" id="exercise-5">
+<h2>5. Longest clean stretch</h2><p>Return the length of the longest contiguous substring with no repeated characters.</p><p class="exercise-example"><code>&#x27;abba&#x27; → 2</code></p>
+<details><summary>Hint 1 · What property matters?</summary><p>When a character repeats inside the current range, which part must be dropped?</p></details>
+<details><summary>Hint 2 · How do you use it?</summary><p>Remember the most recent index of each character. Move the left boundary forward only.</p></details>
+<details><summary>Solution and Python</summary><h3>Sliding window + hashing</h3><p>Growing a fresh set from each start takes O(n²) in the worst case. After moving left past the repeat, the current range has unique characters. O(n) expected time and O(min(n, alphabet size)) space. Check &#x27;abba&#x27; to catch moving left backward.</p><pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_unique</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="n">last</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">char</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">last</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">char</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">last</span><span class="p">[</span><span class="n">char</span><span class="p">]</span> <span class="o">=</span> <span class="n">right</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre></details>
+</section>
+<section class="track-section" id="exercise-6">
+<h2>6. Group matching words</h2><p>Group words that contain the same characters with the same multiplicities. Group order does not matter.</p><p class="exercise-example"><code>[&#x27;eat&#x27;, &#x27;tea&#x27;, &#x27;tan&#x27;, &#x27;ate&#x27;] → [[&#x27;eat&#x27;, &#x27;tea&#x27;, &#x27;ate&#x27;], [&#x27;tan&#x27;]]</code></p>
+<details><summary>Hint 1 · What property matters?</summary><p>What representation would be the same for every rearrangement of a word?</p></details>
+<details><summary>Hint 2 · How do you use it?</summary><p>Use a sorted word as a dictionary key. Preserve duplicate entries in the group.</p></details>
+<details><summary>Solution and Python</summary><h3>Hashing with a canonical key</h3><p>Pairwise comparisons repeat character work. Sorting each word gives every anagram the same key. Time O(Σ k log(k + 1)) for word lengths k, plus O(n) for the n words. Auxiliary space O(n + total key length). Check [&#x27;ab&#x27;, &#x27;aab&#x27;, &#x27;ba&#x27;] to catch ignoring multiplicities.</p><pre><code class="language-python"><span class="k">def</span> <span class="nf">group_words</span><span class="p">(</span><span class="n">words</span><span class="p">):</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">word</span><span class="p">))</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre></details>
+</section>
+<nav class="page-links" aria-label="Continue reading"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav></main></div>
+<script type="application/json" id="visual-data">{}</script><script src="diagrams.js"></script></body></html>

@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core data structures · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><h2>Contents</h2><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><a class="part-link" href="part-1.html#part-1">Part 1</a><ul><li><a href="part-1.html#part-1-section-1">How to use this handbook</a></li><li><a href="part-1.html#part-1-section-2">Chapter 0. Foundations</a></li><li><a href="part-1.html#part-1-section-3">Chapter 1. Two Pointers</a></li><li><a href="part-1.html#part-1-section-4">Chapter 2. Sliding Window</a></li><li><a href="part-1.html#part-1-section-5">Chapter 3. Prefix Sum and Difference Array</a></li><li><a href="part-1.html#part-1-section-6">Chapter 4. Binary Search</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-2.html#part-2">Part 2</a><ul><li><a href="part-2.html#part-2-section-1">Chapter 5. Linked Lists</a></li><li><a href="part-2.html#part-2-section-2">Chapter 6. Stacks and Queues</a></li><li><a href="part-2.html#part-2-section-3">Chapter 7. Hashing</a></li><li><a href="part-2.html#part-2-section-4">Chapter 8. Heaps and Priority Queues</a></li><li><a href="part-2.html#part-2-section-5">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-3.html#part-3">Part 3</a><ul><li><a href="part-3.html#part-3-section-1">Chapter 9. Trees</a></li><li><a href="part-3.html#part-3-section-2">Chapter 10. Backtracking</a></li><li><a href="part-3.html#part-3-section-3">Chapter 11. Graphs</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-4.html#part-4">Part 4</a><ul><li><a href="part-4.html#part-4-section-1">Chapter 12. Dynamic Programming</a></li><li><a href="part-4.html#part-4-section-2">Chapter 13. Greedy Algorithms</a></li><li><a href="part-4.html#part-4-section-3">Chapter 14. Tries (Prefix Trees)</a></li><li><a href="part-4.html#part-4-section-4">Chapter 15. Bit Manipulation</a></li><li><a href="part-4.html#part-4-section-5">Chapter 16. A few more tools worth knowing</a></li><li><a href="part-4.html#part-4-section-6">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Core data structures</h1><p>Part 2 of 4 · worked diagrams, code, and practice problems</p>
+<nav class="page-links" aria-label="Parts"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html" aria-current="page">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><section class="part" id="part-2"><h2 class="part-title">Algorithm Patterns Handbook, Part 2</h2>
+<p><em>Linked lists, stacks and queues, hashing, and heaps. Chapters continue the numbering from Part 1.</em></p>
+<hr/>
+<h2 data-search="Chapter 5. Linked Lists" id="part-2-section-1">Chapter 5. Linked Lists</h2><figure class="sketch" data-diagram="5"><figcaption><span>Worked sketch</span><h3>Reverse a linked list</h3><p>Save the next node before reversing the current link.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Reverse a linked list. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>prev = ∅    cur = A → B → C → ∅</pre><p data-frame="">Save B before changing A.next.</p></li><li><strong>Step 2</strong><pre>∅ ← A      cur = B → C → ∅</pre><p data-frame="">Set A.next to null. Advance prev to A and cur to B.</p></li><li><strong>Step 3</strong><pre>∅ ← A ← B ← C</pre><p data-frame="">Repeat for B and C. The final prev, C, is the new head.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>The input is a singly or doubly linked list</li>
+<li>You must rearrange nodes in O(1) extra space</li>
+<li>Cycle, middle, intersection, or k-th-from-end questions</li>
+</ul>
+<h3>Core idea</h3>
+<p>A linked list gives you one thing arrays do not: <strong>cheap re-wiring</strong>. You can splice, reverse, or merge by changing <code>next</code> pointers, with no shifting. It takes away random access, so most tricks are about getting positional information (middle, k-th from end) using pointer speed differences instead of indices.</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">ListNode</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">val</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">next</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">val</span> <span class="o">=</span> <span class="n">val</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="nb">next</span>
+</code></pre>
+<h3>Trick 1: The dummy head</h3>
+<p>Create a fake node before the real head so that inserting or deleting the first node is no longer a special case.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">remove_elements</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">val</span><span class="p">):</span>
+    <span class="n">dummy</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">head</span><span class="p">)</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">dummy</span>
+    <span class="k">while</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">val</span> <span class="o">==</span> <span class="n">val</span><span class="p">:</span>
+            <span class="n">cur</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>      <span class="c1"># unlink</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">cur</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span>
+    <span class="k">return</span> <span class="n">dummy</span><span class="o">.</span><span class="n">next</span>
+</code></pre>
+<p>Use a dummy whenever the head might change: merge, remove, partition, insert.</p>
+<h3>Trick 2: Reverse a list (the most reused routine)</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">reverse</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">prev</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">cur</span><span class="p">:</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span>        <span class="c1"># save</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">prev</span>       <span class="c1"># flip</span>
+        <span class="n">prev</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">cur</span><span class="p">,</span> <span class="n">nxt</span>  <span class="c1"># advance</span>
+    <span class="k">return</span> <span class="n">prev</span>
+</code></pre>
+<p>Invariant: everything before <code>cur</code> is already reversed and hanging off <code>prev</code>.</p>
+<p><strong>Reverse a sub-range <code>[left, right]</code>:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">reverse_between</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="n">dummy</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">head</span><span class="p">)</span>
+    <span class="n">pre</span> <span class="o">=</span> <span class="n">dummy</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">left</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">pre</span> <span class="o">=</span> <span class="n">pre</span><span class="o">.</span><span class="n">next</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">pre</span><span class="o">.</span><span class="n">next</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">right</span> <span class="o">-</span> <span class="n">left</span><span class="p">):</span>          <span class="c1"># pull next node to the front, repeatedly</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">nxt</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">nxt</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">pre</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">pre</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">nxt</span>
+    <span class="k">return</span> <span class="n">dummy</span><span class="o">.</span><span class="n">next</span>
+</code></pre>
+<p><strong>Reverse in groups of k</strong> builds on this: reverse each block of k, reconnect, and leave a short final block untouched.</p>
+<h3>Trick 3: Fast and slow pointers</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">middle</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">fast</span> <span class="o">=</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+    <span class="k">return</span> <span class="n">slow</span>                            <span class="c1"># second middle if even length</span>
+
+<span class="k">def</span> <span class="nf">has_cycle</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+        <span class="k">if</span> <span class="n">slow</span> <span class="ow">is</span> <span class="n">fast</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre>
+<p><strong>Finding the cycle entrance (Floyd).</strong> After <code>slow</code> and <code>fast</code> meet, reset one pointer to <code>head</code>. Move both one step at a time; they meet at the entrance. Reason: if the head-to-entrance distance is <code>a</code>, and the meeting point is <code>b</code> steps into the cycle of length <code>c</code>, then <code>2(a + b) = a + b + k*c</code>, which gives <code>a = k*c - b</code>. Walking <code>a</code> steps from the head and from the meeting point both land on the entrance.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">cycle_start</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+        <span class="k">if</span> <span class="n">slow</span> <span class="ow">is</span> <span class="n">fast</span><span class="p">:</span>
+            <span class="n">slow</span> <span class="o">=</span> <span class="n">head</span>
+            <span class="k">while</span> <span class="n">slow</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">fast</span><span class="p">:</span>
+                <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span>
+            <span class="k">return</span> <span class="n">slow</span>
+    <span class="k">return</span> <span class="kc">None</span>
+</code></pre>
+<p><strong>k-th from the end:</strong> move <code>fast</code> k steps ahead, then move both until <code>fast</code> falls off the end.</p>
+<h3>Trick 4: Merge two sorted lists</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">merge</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">dummy</span> <span class="o">=</span> <span class="n">tail</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">()</span>
+    <span class="k">while</span> <span class="n">a</span> <span class="ow">and</span> <span class="n">b</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">val</span> <span class="o">&lt;=</span> <span class="n">b</span><span class="o">.</span><span class="n">val</span><span class="p">:</span>
+            <span class="n">tail</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">next</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tail</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">tail</span> <span class="o">=</span> <span class="n">tail</span><span class="o">.</span><span class="n">next</span>
+    <span class="n">tail</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">a</span> <span class="ow">or</span> <span class="n">b</span>
+    <span class="k">return</span> <span class="n">dummy</span><span class="o">.</span><span class="n">next</span>
+</code></pre>
+<p>Merging k lists: use a heap (Chapter 8) or divide and conquer (merge pairs repeatedly), O(N log k).</p>
+<h3>Trick 5: Intersection of two lists</h3>
+<p>Walk pointer <code>p</code> over A then B, pointer <code>q</code> over B then A. Both travel <code>lenA + lenB</code>, so they align at the intersection (or both reach <code>None</code> together).</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">intersection</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span>
+    <span class="k">while</span> <span class="n">p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">q</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">next</span> <span class="k">if</span> <span class="n">p</span> <span class="k">else</span> <span class="n">b</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">next</span> <span class="k">if</span> <span class="n">q</span> <span class="k">else</span> <span class="n">a</span>
+    <span class="k">return</span> <span class="n">p</span>
+</code></pre>
+<h3>Combined pattern: Palindrome list</h3>
+<p>Find the middle with fast/slow, reverse the second half, compare, optionally restore. O(n) time, O(1) space.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Losing the rest of the list: always save <code>cur.next</code> before overwriting it.</li>
+<li>Null checks: <code>fast and fast.next</code> in that order.</li>
+<li>Forgetting to terminate the new tail (<code>tail.next = None</code>) when you rebuild lists and create an accidental cycle.</li>
+<li>Drawing the pointers on paper for 3 nodes catches most bugs.</li>
+</ul>
+<h3>Practice</h3>
+<p>Reverse Linked List (I, II), Merge Two Sorted Lists, Remove Nth Node From End, Linked List Cycle (I, II), Intersection of Two Linked Lists, Palindrome Linked List, Reorder List, Reverse Nodes in k-Group, Merge k Sorted Lists, Copy List with Random Pointer.</p>
+<hr/>
+<h2 data-search="Chapter 6. Stacks and Queues" id="part-2-section-2">Chapter 6. Stacks and Queues</h2><figure class="sketch" data-diagram="6"><figcaption><span>Worked sketch</span><h3>Next greater value · monotonic stack</h3><p>Keep indices whose next greater value is still unknown.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Next greater value · monotonic stack. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>input: 2  1  3     stack: [0, 1]</pre><p data-frame="">Neither the 2 nor the 1 has found a greater element yet.</p></li><li><strong>Step 2</strong><pre>read 3             stack: [2]</pre><p data-frame="">Pop index 1, then index 0. Both find their next greater value.</p></li><li><strong>Step 3</strong><pre>answers: [3, 3, —]</pre><p data-frame="">The last index remains unresolved.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li><strong>Stack (LIFO):</strong> matching pairs, nested structure, undo, expression evaluation, DFS without recursion</li>
+<li><strong>Queue (FIFO):</strong> level-by-level processing, BFS, scheduling</li>
+<li><strong>Monotonic stack:</strong> next greater / smaller element</li>
+<li><strong>Monotonic deque:</strong> sliding window maximum or minimum</li>
+</ul>
+<h3>Core idea</h3>
+<p>A stack remembers <em>unfinished business</em> in reverse order of arrival: the most recent unresolved thing is on top. A queue processes things in the order they arrived. Both are just disciplined ways of deferring work.</p>
+<h3>Basic stack patterns</h3>
+<p><strong>Valid parentheses:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">is_valid</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">')'</span><span class="p">:</span> <span class="s1">'('</span><span class="p">,</span> <span class="s1">']'</span><span class="p">:</span> <span class="s1">'['</span><span class="p">,</span> <span class="s1">'}'</span><span class="p">:</span> <span class="s1">'{'</span><span class="p">}</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">st</span> <span class="ow">or</span> <span class="n">st</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span> <span class="o">!=</span> <span class="n">pairs</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">st</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="n">st</span>
+</code></pre>
+<p><strong>Evaluate expression (basic calculator with + - and parentheses):</strong> keep a running <code>result</code>, current <code>sign</code>, and push <code>(result, sign)</code> when you meet <code>(</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">calculate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">st</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">sign</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
+            <span class="n">num</span> <span class="o">=</span> <span class="n">num</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">c</span> <span class="ow">in</span> <span class="s1">'+-'</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">num</span>
+            <span class="n">num</span><span class="p">,</span> <span class="n">sign</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="s1">'+'</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">c</span> <span class="o">==</span> <span class="s1">'('</span><span class="p">:</span>
+            <span class="n">st</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">res</span><span class="p">,</span> <span class="n">sign</span><span class="p">))</span>
+            <span class="n">res</span><span class="p">,</span> <span class="n">sign</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">c</span> <span class="o">==</span> <span class="s1">')'</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">num</span>
+            <span class="n">num</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">prev_res</span><span class="p">,</span> <span class="n">prev_sign</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">prev_res</span> <span class="o">+</span> <span class="n">prev_sign</span> <span class="o">*</span> <span class="n">res</span>
+    <span class="k">return</span> <span class="n">res</span> <span class="o">+</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">num</span>
+</code></pre>
+<p><strong>Min stack:</strong> store <code>(value, min_so_far)</code> pairs so the minimum is O(1) after every pop.</p>
+<p><strong>Queue using two stacks / stack using one queue:</strong> both are classic design questions. For the first, an <code>in</code> stack takes pushes; when <code>out</code> is empty, pour <code>in</code> into <code>out</code>. Amortised O(1).</p>
+<h3>The monotonic stack</h3>
+<h4>Idea</h4>
+<p>Keep a stack whose elements are in sorted order. When a new element breaks the order, pop until it fits. <strong>Each popped element has just found its answer</strong>, namely the new element. Every element is pushed and popped at most once, so the whole thing is O(n).</p>
+<h4>Template: next greater element to the right</h4>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">next_greater</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="p">[]</span>                                 <span class="c1"># indices, values strictly decreasing</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">st</span> <span class="ow">and</span> <span class="n">a</span><span class="p">[</span><span class="n">st</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">&lt;</span> <span class="n">x</span><span class="p">:</span>
+            <span class="n">res</span><span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">pop</span><span class="p">()]</span> <span class="o">=</span> <span class="n">x</span>               <span class="c1"># x is the answer for the popped index</span>
+        <span class="n">st</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Store <strong>indices</strong>, not values, when you need distances or positions.</p>
+<p>Choosing the variant:</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Stack order (bottom to top)</th>
+<th>Pop condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Next greater</td>
+<td>decreasing</td>
+<td><code>a[top] &lt; x</code></td>
+</tr>
+<tr>
+<td>Next smaller</td>
+<td>increasing</td>
+<td><code>a[top] &gt; x</code></td>
+</tr>
+<tr>
+<td>Previous greater / smaller</td>
+<td>same stacks; the answer is the element <strong>below</strong> the one you push</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Daily Temperatures</strong> (days until a warmer day):</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">daily_temperatures</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">st</span> <span class="ow">and</span> <span class="n">t</span><span class="p">[</span><span class="n">st</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">&lt;</span> <span class="n">x</span><span class="p">:</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+            <span class="n">res</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span> <span class="o">-</span> <span class="n">j</span>
+        <span class="n">st</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p><strong>Circular array:</strong> iterate <code>2n</code> times with index <code>i % n</code>, pushing only in the first pass.</p>
+<p><strong>Largest rectangle in histogram:</strong> for each bar, the rectangle extends left and right until a shorter bar. A monotonic increasing stack finds both boundaries in one pass; add a sentinel <code>0</code> at the end to flush the stack.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">largest_rectangle</span><span class="p">(</span><span class="n">h</span><span class="p">):</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">h</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">st</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>                        <span class="c1"># st holds indices of increasing heights</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">h</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">st</span> <span class="ow">and</span> <span class="n">h</span><span class="p">[</span><span class="n">st</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">&gt;</span> <span class="n">x</span><span class="p">:</span>
+            <span class="n">height</span> <span class="o">=</span> <span class="n">h</span><span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">pop</span><span class="p">()]</span>
+            <span class="n">left</span> <span class="o">=</span> <span class="n">st</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">st</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">height</span> <span class="o">*</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">left</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">st</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p>Related: Trapping Rain Water (stack version), Maximal Rectangle (apply histogram per row), Sum of Subarray Minimums (count how many subarrays each element is the minimum of, using previous-smaller and next-smaller distances).</p>
+<p><strong>Remove K digits / Remove duplicate letters:</strong> a monotonic stack that greedily pops larger digits while you still have removals left, to build the smallest result.</p>
+<h3>The monotonic deque: sliding window maximum</h3>
+<p>A deque of indices whose values are decreasing. The front is the max of the current window. Pop from the back anything smaller than the new element (it can never be a maximum again), and pop from the front if it left the window.</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">deque</span>
+
+<span class="k">def</span> <span class="nf">max_sliding_window</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">dq</span><span class="p">,</span> <span class="n">res</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(),</span> <span class="p">[]</span>                   <span class="c1"># indices, values decreasing</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">dq</span> <span class="ow">and</span> <span class="n">a</span><span class="p">[</span><span class="n">dq</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">&lt;=</span> <span class="n">x</span><span class="p">:</span>
+            <span class="n">dq</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">dq</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">dq</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">i</span> <span class="o">-</span> <span class="n">k</span><span class="p">:</span>                  <span class="c1"># front expired</span>
+            <span class="n">dq</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">dq</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>This is the "window max/min" case that plain sliding window cannot handle. It is also used to speed up DP transitions of the form <code>dp[i] = max(dp[j]) + c</code> over a sliding range of <code>j</code>.</p>
+<h3>Queue and BFS pattern</h3>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">deque</span>
+
+<span class="k">def</span> <span class="nf">bfs_levels</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">root</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">res</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="n">root</span><span class="p">]),</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="n">q</span><span class="p">:</span>
+        <span class="n">level</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">q</span><span class="p">)):</span>             <span class="c1"># freeze the level size</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+            <span class="n">level</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">val</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">:</span>  <span class="n">q</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>The <code>for _ in range(len(q))</code> line is what separates levels. Chapter 9 builds on this for trees and graphs.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Using <code>list.pop(0)</code> as a queue: it is O(n). Use <code>collections.deque</code>.</li>
+<li>Monotonic stack strictness: <code>&lt;</code> versus <code>&lt;=</code> decides how duplicates are handled. Think through <code>[2, 2]</code> explicitly.</li>
+<li>Forgetting the sentinel that flushes the stack at the end.</li>
+<li>Popping from an empty stack: check <code>st</code> first.</li>
+</ul>
+<h3>Practice</h3>
+<p>Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Basic Calculator, Daily Temperatures, Next Greater Element (I, II), Largest Rectangle in Histogram, Trapping Rain Water, Remove K Digits, Sliding Window Maximum, Implement Queue using Stacks.</p>
+<hr/>
+<h2 data-search="Chapter 7. Hashing" id="part-2-section-3">Chapter 7. Hashing</h2>
+<h3>When to use it</h3>
+<ul>
+<li>"Have I seen this before?" in O(1)</li>
+<li>Find a <strong>partner</strong> for the current element (complement, difference, matching signature)</li>
+<li>Group things by a computed key</li>
+<li>Count frequencies</li>
+</ul>
+<h3>Core idea</h3>
+<p>A hash map trades memory for time: it replaces an inner search loop with a lookup. Whenever your brute force has the shape <em>"for each x, scan for a y such that f(x, y)"</em>, ask whether you can rearrange f so that y is computable from x. If yes, store the ys you have seen and look up.</p>
+<h3>Pattern 1: Complement lookup</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">two_sum</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{}</span>                               <span class="c1"># value -&gt; index</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">target</span> <span class="o">-</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">seen</span><span class="p">[</span><span class="n">target</span> <span class="o">-</span> <span class="n">x</span><span class="p">],</span> <span class="n">i</span><span class="p">]</span>
+        <span class="n">seen</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>
+</code></pre>
+<p>Check <em>before</em> inserting so an element cannot pair with itself.</p>
+<h3>Pattern 2: Frequency counting</h3>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span> <span class="nf">top_k_frequent</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">cnt</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+    <span class="n">buckets</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>    <span class="c1"># index = frequency</span>
+    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">cnt</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">buckets</span><span class="p">[</span><span class="n">f</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">buckets</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">buckets</span><span class="p">[</span><span class="n">f</span><span class="p">]:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="o">==</span> <span class="n">k</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Bucket by frequency gives O(n); a heap gives O(n log k) (Chapter 8).</p>
+<h3>Pattern 3: Group by canonical key</h3>
+<p>Two items belong together if they map to the same <strong>signature</strong>.</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span> <span class="nf">group_anagrams</span><span class="p">(</span><span class="n">words</span><span class="p">):</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+        <span class="n">groups</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">w</span><span class="p">))]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>  <span class="c1"># or a 26-length count tuple</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre>
+<p>Keys must be hashable: use <code>tuple</code>, <code>str</code>, or <code>frozenset</code>, not <code>list</code>.</p>
+<h3>Pattern 4: Prefix state in a map</h3>
+<p>Store the <em>first index</em> (or the count) at which a prefix state occurred. A later repeat of the same state means the stretch in between has a net effect of zero or <code>k</code>. Covered in Chapter 3 (subarray sum equals k, contiguous array, longest subarray with sum divisible by k).</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_balanced</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>                 <span class="c1"># equal 0s and 1s</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">}</span>
+    <span class="n">bal</span> <span class="o">=</span> <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="n">bal</span> <span class="o">+=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="k">if</span> <span class="n">bal</span> <span class="ow">in</span> <span class="n">first</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="n">first</span><span class="p">[</span><span class="n">bal</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">first</span><span class="p">[</span><span class="n">bal</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>                  <span class="c1"># keep the EARLIEST index for longest</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<h3>Pattern 5: Set membership to drive iteration</h3>
+<p><strong>Longest consecutive sequence</strong> in O(n): put everything in a set, and only start counting from numbers that have no predecessor.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_consecutive</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">s</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">nums</span><span class="p">),</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>                  <span class="c1"># x is a sequence start</span>
+            <span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+            <span class="k">while</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+                <span class="n">y</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p>The "only start at beginnings" guard is what keeps it linear.</p>
+<h3>Pattern 6: Design with hash plus another structure</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LRU Cache</td>
+<td>hash map + doubly linked list (or <code>OrderedDict</code>)</td>
+</tr>
+<tr>
+<td>LFU Cache</td>
+<td>hash map + frequency buckets of linked lists</td>
+</tr>
+<tr>
+<td>Insert/Delete/GetRandom O(1)</td>
+<td>hash map (value to index) + array, swap with last on delete</td>
+</tr>
+<tr>
+<td>Time-based key-value store</td>
+<td>hash map of key to sorted list, binary search on timestamp</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>LRU with <code>OrderedDict</code>:</strong></p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">OrderedDict</span>
+
+<span class="k">class</span> <span class="nc">LRUCache</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">capacity</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cap</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span> <span class="o">=</span> <span class="n">capacity</span><span class="p">,</span> <span class="n">OrderedDict</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">:</span>
+            <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>             <span class="c1"># mark most recently used</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">cap</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>      <span class="c1"># evict least recently used</span>
+</code></pre>
+<h3>Hash maps and ordering</h3>
+<p>Python dicts preserve insertion order, but a dict is <strong>not</strong> sorted. If you need "smallest key greater than x" or ordered iteration, use sorting plus binary search, a heap, or a balanced tree (<code>sortedcontainers.SortedList</code> in practice).</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Mutating a dict while iterating over it.</li>
+<li>Using mutable keys.</li>
+<li>Floating-point keys: avoid; use integers or fractions.</li>
+<li>Worst-case hash collisions exist in theory; in contests that matter, avoid hash tricks that depend on adversarial input.</li>
+<li>Storing the last index when the question wants the longest range (store the first).</li>
+</ul>
+<h3>Practice</h3>
+<p>Two Sum, Group Anagrams, Top K Frequent Elements, Longest Consecutive Sequence, Subarray Sum Equals K, Contiguous Array, Happy Number, Isomorphic Strings, LRU Cache, Insert Delete GetRandom O(1).</p>
+<hr/>
+<h2 data-search="Chapter 8. Heaps and Priority Queues" id="part-2-section-4">Chapter 8. Heaps and Priority Queues</h2><figure class="sketch" data-diagram="8"><figcaption><span>Worked sketch</span><h3>Top 2 values · min-heap</h3><p>At capacity, the heap root is the smallest value currently in the top k.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Top 2 values · min-heap. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>read 5, 1      heap values {1, 5}</pre><p data-frame="">Fill the heap. The root is 1.</p></li><li><strong>Step 2</strong><pre>read 4         heap values {4, 5}</pre><p data-frame="">4 beats the root, so replace 1 with 4.</p></li><li><strong>Step 3</strong><pre>read 3         heap values {4, 5}</pre><p data-frame="">3 is below the root. Keep the current top two.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Repeatedly need the <strong>smallest or largest</strong> element of a changing collection</li>
+<li><strong>Top k</strong> problems</li>
+<li>Merge k sorted streams</li>
+<li>Scheduling and simulations by earliest time</li>
+<li>Greedy algorithms that always take the best available option (Dijkstra, Huffman)</li>
+<li>Running <strong>median</strong> (two heaps)</li>
+</ul>
+<h3>Core idea</h3>
+<p>A binary heap is a complete tree stored in an array where each parent is at most (min-heap) its children. It gives O(1) peek, O(log n) push and pop, and O(n) build from a list. It does <strong>not</strong> keep everything sorted; it keeps only the extreme on top.</p>
+<p>Python provides a <strong>min-heap</strong> only:</p>
+<pre><code class="language-python"><span class="kn">import</span> <span class="nn">heapq</span>
+
+<span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">top</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>          <span class="c1"># 2</span>
+<span class="n">smallest</span> <span class="o">=</span> <span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                 <span class="c1"># peek</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>              <span class="c1"># in place, O(n)</span>
+</code></pre>
+<p>For a <strong>max-heap</strong>, push negated values: <code>heappush(h, -x)</code>, read <code>-h[0]</code>. For tuples, comparison is lexicographic: <code>(priority, tie_breaker, item)</code>. Add a counter as the tie-breaker if items are not comparable.</p>
+<h3>Pattern 1: Top k elements</h3>
+<p>Keep a heap of size k. For the <strong>k largest</strong>, use a <strong>min</strong>-heap: the root is the smallest of your current top k, so it is the first to be evicted.</p>
+<pre><code class="language-python"><span class="kn">import</span> <span class="nn">heapq</span>
+
+<span class="k">def</span> <span class="nf">k_largest</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">k</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>            <span class="c1"># drop the smallest of the k+1</span>
+    <span class="k">return</span> <span class="n">h</span>                            <span class="c1"># h[0] is the k-th largest</span>
+
+<span class="k">def</span> <span class="nf">kth_largest</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">k_largest</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">k</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre>
+<p>Cost: O(n log k), better than sorting when k is small. (<code>heapq.nlargest(k, nums)</code> does this.) For k-th largest of a stream, keep this heap alive between calls. For the <strong>k closest points</strong>, key on distance and keep a max-heap of size k.</p>
+<h3>Pattern 2: Merge k sorted lists/arrays</h3>
+<p>Push the head of each list, repeatedly pop the smallest, and push that list's next element.</p>
+<pre><code class="language-python"><span class="kn">import</span> <span class="nn">heapq</span>
+
+<span class="k">def</span> <span class="nf">merge_k</span><span class="p">(</span><span class="n">lists</span><span class="p">):</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">lst</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lists</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">lst</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="p">(</span><span class="n">lst</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>        <span class="c1"># (value, which list, index)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="n">h</span><span class="p">:</span>
+        <span class="n">val</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">lists</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="p">(</span><span class="n">lists</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>The same idea solves Kth Smallest in a Sorted Matrix, Find K Pairs with Smallest Sums, and Smallest Range Covering Elements from K Lists.</p>
+<h3>Pattern 3: Two heaps for the running median</h3>
+<p>Keep the lower half in a max-heap and the upper half in a min-heap, balanced so sizes differ by at most one. The median is at the top of one or both heaps.</p>
+<pre><code class="language-python"><span class="kn">import</span> <span class="nn">heapq</span>
+
+<span class="k">class</span> <span class="nc">MedianFinder</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lo</span> <span class="o">=</span> <span class="p">[]</span>                    <span class="c1"># max-heap via negatives (lower half)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hi</span> <span class="o">=</span> <span class="p">[]</span>                    <span class="c1"># min-heap (upper half)</span>
+
+    <span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">,</span> <span class="o">-</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hi</span><span class="p">,</span> <span class="o">-</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">))</span>   <span class="c1"># route through lo to keep order</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hi</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">):</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">,</span> <span class="o">-</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hi</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">median</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hi</span><span class="p">):</span>
+            <span class="k">return</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">hi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+</code></pre>
+<p>Invariants: every element of <code>lo</code> is at most every element of <code>hi</code>, and <code>len(lo)</code> is <code>len(hi)</code> or <code>len(hi) + 1</code>.</p>
+<h3>Pattern 4: Greedy scheduling with a heap</h3>
+<p><strong>Meeting rooms II</strong> (minimum rooms): sort by start time; the heap holds end times of rooms in use. If the earliest end is at or before the new start, reuse that room.</p>
+<pre><code class="language-python"><span class="kn">import</span> <span class="nn">heapq</span>
+
+<span class="k">def</span> <span class="nf">min_meeting_rooms</span><span class="p">(</span><span class="n">intervals</span><span class="p">):</span>
+    <span class="n">intervals</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>                              <span class="c1"># end times of ongoing meetings</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">h</span> <span class="ow">and</span> <span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">start</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heapreplace</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>   <span class="c1"># reuse the room that freed up</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>      <span class="c1"># need a new room</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+</code></pre>
+<p><strong>Task scheduler / reorganise string:</strong> always take the most frequent remaining item that is allowed; keep a max-heap of counts plus a cooldown queue.</p>
+<h3>Pattern 5: Lazy deletion</h3>
+<p>Heaps cannot remove an arbitrary element efficiently. Instead, leave stale entries in and <strong>skip them when they surface at the top</strong>. Used in Dijkstra (skip outdated distances) and in sliding window median.</p>
+<pre><code class="language-python"><span class="k">while</span> <span class="n">h</span> <span class="ow">and</span> <span class="n">is_stale</span><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+    <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+</code></pre>
+<h3>Pattern 6: Dijkstra preview</h3>
+<p>The heap is what makes Dijkstra O(E log V): always expand the closest unfinished node.</p>
+<pre><code class="language-python"><span class="kn">import</span> <span class="nn">heapq</span>
+
+<span class="k">def</span> <span class="nf">dijkstra</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">src</span><span class="p">):</span>               <span class="c1"># graph[u] = [(v, weight), ...]</span>
+    <span class="n">dist</span> <span class="o">=</span> <span class="p">{</span><span class="n">src</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="n">src</span><span class="p">)]</span>
+    <span class="k">while</span> <span class="n">h</span><span class="p">:</span>
+        <span class="n">d</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">d</span> <span class="o">&gt;</span> <span class="n">dist</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)):</span>
+            <span class="k">continue</span>                    <span class="c1"># stale entry (lazy deletion)</span>
+        <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">[</span><span class="n">u</span><span class="p">]:</span>
+            <span class="n">nd</span> <span class="o">=</span> <span class="n">d</span> <span class="o">+</span> <span class="n">w</span>
+            <span class="k">if</span> <span class="n">nd</span> <span class="o">&lt;</span> <span class="n">dist</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)):</span>
+                <span class="n">dist</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">nd</span>
+                <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">dist</span>
+</code></pre>
+<p>The graph chapter explains why this is correct and when it fails (negative edges).</p>
+<h3>Heap versus sort versus quickselect</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Best tool</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top k, small k</td>
+<td>heap of size k</td>
+<td>O(n log k)</td>
+</tr>
+<tr>
+<td>Top k, need sorted full order</td>
+<td>sort</td>
+<td>O(n log n)</td>
+</tr>
+<tr>
+<td>Only the k-th element, one time</td>
+<td>quickselect</td>
+<td>O(n) average</td>
+</tr>
+<tr>
+<td>Stream of inserts, repeated min/max</td>
+<td>heap</td>
+<td>O(log n) per op</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Pitfalls</h3>
+<ul>
+<li>Python has no max-heap: remember to negate and to un-negate.</li>
+<li>Comparing unorderable items in tuples when priorities tie: add a unique counter in the middle.</li>
+<li>Confusing which heap type to use for top k (largest k uses a <strong>min</strong>-heap).</li>
+<li>Treating <code>h</code> as sorted: only <code>h[0]</code> is guaranteed to be the minimum.</li>
+<li><code>heapify</code> is O(n); pushing n items one by one is O(n log n).</li>
+</ul>
+<h3>Practice</h3>
+<p>Kth Largest Element in an Array, Kth Largest in a Stream, Top K Frequent Elements, K Closest Points to Origin, Merge k Sorted Lists, Find Median from Data Stream, Meeting Rooms II, Task Scheduler, Reorganize String, Network Delay Time.</p>
+<hr/>
+<h2 data-search="Quick reference: choosing a structure" id="part-2-section-5">Quick reference: choosing a structure</h2>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Structure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fast lookup, existence, counting</td>
+<td>hash map / set</td>
+</tr>
+<tr>
+<td>Latest unresolved item, nesting</td>
+<td>stack</td>
+</tr>
+<tr>
+<td>Next greater/smaller element</td>
+<td>monotonic stack</td>
+</tr>
+<tr>
+<td>Window max/min</td>
+<td>monotonic deque</td>
+</tr>
+<tr>
+<td>Process in arrival order, BFS</td>
+<td>queue (<code>deque</code>)</td>
+</tr>
+<tr>
+<td>Repeated min/max, top k, merge streams</td>
+<td>heap</td>
+</tr>
+<tr>
+<td>Rewire without shifting</td>
+<td>linked list</td>
+</tr>
+<tr>
+<td>Sorted order with insert/delete</td>
+<td>balanced tree / <code>SortedList</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<p><em>Coming in Part 3: trees (traversals, recursion thinking, BST), backtracking, and graphs (BFS, DFS, topological sort, union-find, shortest paths).</em></p></section>
+<nav class="page-links" aria-label="Continue reading"><a href="index.html">Index</a><a href="part-1.html">Part 1</a><a href="part-2.html" aria-current="page">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav></main></div>
+<script type="application/json" id="visual-data">{"5": {"nodes": [["A", 90, 70], ["B", 260, 70], ["C", 430, 70]], "directed": true, "edges": [], "states": [[["A"], [["A", "B"], ["B", "C"]]], [["B"], [["B", "C"]]], [["C"], [["C", "B"], ["B", "A"]]]]}, "6": {"values": [2, 1, 3], "states": [[[0, 1], ["stack", "stack", ""]], [[2], ["resolved", "resolved", "read"]], [[2], ["next: 3", "next: 3", "no match"]]]}, "8": {"nodes": [["1", 230, 39], ["5", 355, 112], ["4", 230, 39]], "edges": [], "states": [[["1"], [["1", "5"]], ["4"]], [["4"], [["4", "5"]], ["1"]], [["4"], [["4", "5"]], ["1"]]]}}</script><script src="diagrams.js"></script></body></html>

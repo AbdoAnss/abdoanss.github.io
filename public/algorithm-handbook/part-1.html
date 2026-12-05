@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundations &amp; array patterns · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><h2>Contents</h2><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><a class="part-link" href="part-1.html#part-1">Part 1</a><ul><li><a href="part-1.html#part-1-section-1">How to use this handbook</a></li><li><a href="part-1.html#part-1-section-2">Chapter 0. Foundations</a></li><li><a href="part-1.html#part-1-section-3">Chapter 1. Two Pointers</a></li><li><a href="part-1.html#part-1-section-4">Chapter 2. Sliding Window</a></li><li><a href="part-1.html#part-1-section-5">Chapter 3. Prefix Sum and Difference Array</a></li><li><a href="part-1.html#part-1-section-6">Chapter 4. Binary Search</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-2.html#part-2">Part 2</a><ul><li><a href="part-2.html#part-2-section-1">Chapter 5. Linked Lists</a></li><li><a href="part-2.html#part-2-section-2">Chapter 6. Stacks and Queues</a></li><li><a href="part-2.html#part-2-section-3">Chapter 7. Hashing</a></li><li><a href="part-2.html#part-2-section-4">Chapter 8. Heaps and Priority Queues</a></li><li><a href="part-2.html#part-2-section-5">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-3.html#part-3">Part 3</a><ul><li><a href="part-3.html#part-3-section-1">Chapter 9. Trees</a></li><li><a href="part-3.html#part-3-section-2">Chapter 10. Backtracking</a></li><li><a href="part-3.html#part-3-section-3">Chapter 11. Graphs</a></li></ul></div><div class="part-nav"><a class="part-link" href="part-4.html#part-4">Part 4</a><ul><li><a href="part-4.html#part-4-section-1">Chapter 12. Dynamic Programming</a></li><li><a href="part-4.html#part-4-section-2">Chapter 13. Greedy Algorithms</a></li><li><a href="part-4.html#part-4-section-3">Chapter 14. Tries (Prefix Trees)</a></li><li><a href="part-4.html#part-4-section-4">Chapter 15. Bit Manipulation</a></li><li><a href="part-4.html#part-4-section-5">Chapter 16. A few more tools worth knowing</a></li><li><a href="part-4.html#part-4-section-6">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Foundations &amp; array patterns</h1><p>Part 1 of 4 · worked diagrams, code, and practice problems</p>
+<nav class="page-links" aria-label="Parts"><a href="index.html">Index</a><a href="part-1.html" aria-current="page">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><section class="part" id="part-1"><h2 class="part-title">Algorithm Patterns Handbook</h2>
+<p><em>A template-first guide to data structures and algorithm techniques. Each chapter gives the core idea, a reusable code skeleton, the variants, and the common traps.</em></p>
+<h2 data-search="How to use this handbook" id="part-1-section-1">How to use this handbook</h2>
+<p>Most interview and contest problems are not new. They are one of about twenty patterns wearing a costume. The skill is <strong>recognising the pattern</strong>, then filling in a template. Each chapter follows the same shape:</p>
+<ol>
+<li><strong>When to use it</strong> (recognition signals)</li>
+<li><strong>Core idea</strong> (from first principles)</li>
+<li><strong>Template</strong> (code you can adapt)</li>
+<li><strong>Variants</strong></li>
+<li><strong>Pitfalls</strong></li>
+<li><strong>Practice problems</strong></li>
+</ol>
+<p>All code is Python. Part 1 covers foundations and array/string techniques. Later parts cover linked lists, stacks, trees, graphs, backtracking, dynamic programming, and more.</p>
+<hr/>
+<h2 data-search="Chapter 0. Foundations" id="part-1-section-2">Chapter 0. Foundations</h2>
+<h3>0.1 The constraint-to-complexity table</h3>
+<p>The input size <code>n</code> tells you what complexity is acceptable (assuming a budget of roughly 10^8 simple operations).</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>n</th>
+<th>Acceptable complexity</th>
+<th>Typical techniques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&lt;= 10</td>
+<td>O(n!)</td>
+<td>permutations, brute-force backtracking</td>
+</tr>
+<tr>
+<td>&lt;= 20</td>
+<td>O(2^n)</td>
+<td>subsets, bitmask, backtracking</td>
+</tr>
+<tr>
+<td>&lt;= 500</td>
+<td>O(n^3)</td>
+<td>Floyd-Warshall, interval DP</td>
+</tr>
+<tr>
+<td>&lt;= 5,000</td>
+<td>O(n^2)</td>
+<td>2D DP, pairwise comparison</td>
+</tr>
+<tr>
+<td>&lt;= 10^5</td>
+<td>O(n log n)</td>
+<td>sorting, heap, binary search, segment tree</td>
+</tr>
+<tr>
+<td>&lt;= 10^6</td>
+<td>O(n)</td>
+<td>hash map, two pointers, sliding window, prefix sum</td>
+</tr>
+<tr>
+<td>&lt;= 10^9</td>
+<td>O(log n) or O(1)</td>
+<td>binary search, math</td>
+</tr>
+</tbody>
+</table></div>
+<p>If <code>n &lt;= 10^5</code> and your idea is O(n^2), look for a way to sort, hash, or window your way down.</p>
+<h3>0.2 The universal thinking framework</h3>
+<p>Every algorithm is a way of <strong>enumerating</strong> possibilities without repeating work or missing any. Two questions drive everything:</p>
+<ul>
+<li><strong>What am I enumerating?</strong> (subarrays, subsets, paths, states)</li>
+<li><strong>How do I avoid recomputing?</strong> (incremental updates, memoization, ordering, pruning)</li>
+</ul>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What it avoids</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sliding window</td>
+<td>recounting overlapping windows</td>
+</tr>
+<tr>
+<td>Prefix sum</td>
+<td>re-summing overlapping ranges</td>
+</tr>
+<tr>
+<td>Hash map</td>
+<td>re-scanning to find a partner</td>
+</tr>
+<tr>
+<td>Memoization / DP</td>
+<td>re-solving overlapping subproblems</td>
+</tr>
+<tr>
+<td>Monotonic stack</td>
+<td>re-scanning for next greater element</td>
+</tr>
+<tr>
+<td>Pruning</td>
+<td>exploring branches that cannot win</td>
+</tr>
+<tr>
+<td>Binary search</td>
+<td>examining the whole search space</td>
+</tr>
+</tbody>
+</table></div>
+<h3>0.3 Problem-solving checklist</h3>
+<ol>
+<li>Restate the problem and work 2 or 3 small examples by hand.</li>
+<li>Write the brute force and its complexity. Say it out loud.</li>
+<li>Ask: <em>where is the repeated work?</em> That is where the optimisation lives.</li>
+<li>Check edge cases: empty input, one element, all equal, duplicates, negatives, overflow.</li>
+<li>Code the template, then trace one example through it.</li>
+</ol>
+<hr/>
+<h2 data-search="Chapter 1. Two Pointers" id="part-1-section-3">Chapter 1. Two Pointers</h2><figure class="sketch" data-diagram="1"><figcaption><span>Worked sketch</span><h3>Pair sum · target 10</h3><p>Only move the pointer that can bring the sum closer to the target.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Pair sum · target 10. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>[1]  2   4   6  [8]</pre><p data-frame="">1 + 8 = 9. Move the left pointer right.</p></li><li><strong>Step 2</strong><pre> 1  [2]  4   6  [8]</pre><p data-frame="">2 + 8 = 10. Return the pair.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Sorted array, or a structure where you can move from both ends</li>
+<li>Pairs or triplets with a target sum</li>
+<li>In-place removal, partitioning, deduplication</li>
+<li>Linked list cycle or middle detection</li>
+</ul>
+<h3>Core idea</h3>
+<p>Two indices walk over the data so that each step <strong>rules out</strong> a whole group of candidates. In a sorted array with a target sum, if <code>a[l] + a[r]</code> is too big, then <code>a[r]</code> cannot pair with <em>any</em> element at or right of <code>l</code>, so discard <code>r</code> entirely. That discard turns O(n^2) into O(n).</p>
+<p>There are three shapes.</p>
+<h3>Shape A: Opposite ends (converging)</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">two_sum_sorted</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">l</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">s</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># need a bigger sum</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span>          <span class="c1"># need a smaller sum</span>
+    <span class="k">return</span> <span class="p">[]</span>
+</code></pre>
+<p>Examples: Two Sum II, Container With Most Water, Valid Palindrome, Trapping Rain Water (two-pointer version), 3Sum (fix one, two-pointer the rest).</p>
+<p><strong>3Sum pattern</strong> (sort first, fix <code>i</code>, skip duplicates):</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">three_sum</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">nums</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]:</span>
+            <span class="k">continue</span>                     <span class="c1"># skip duplicate anchor</span>
+        <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">l</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+            <span class="n">s</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">nums</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span><span class="p">],</span> <span class="n">nums</span><span class="p">[</span><span class="n">r</span><span class="p">]])</span>
+                <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span>
+                <span class="k">while</span> <span class="n">l</span> <span class="o">&lt;</span> <span class="n">r</span> <span class="ow">and</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">==</span> <span class="n">nums</span><span class="p">[</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]:</span>
+                    <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span>               <span class="c1"># skip duplicate left</span>
+            <span class="k">elif</span> <span class="n">s</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">l</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">r</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<h3>Shape B: Fast and slow (same direction, different speeds)</h3>
+<p>Used for linked lists and in-place array rewriting.</p>
+<pre><code class="language-python"><span class="c1"># In-place remove duplicates from sorted array</span>
+<span class="k">def</span> <span class="nf">remove_duplicates</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">a</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">fast</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">fast</span><span class="p">]</span> <span class="o">!=</span> <span class="n">a</span><span class="p">[</span><span class="n">slow</span><span class="p">]:</span>
+            <span class="n">slow</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">a</span><span class="p">[</span><span class="n">slow</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">fast</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">slow</span> <span class="o">+</span> <span class="mi">1</span>
+</code></pre>
+<p>Invariant: <code>a[0..slow]</code> is the cleaned result so far; <code>fast</code> is the scout.</p>
+<p>Linked list uses (revisited in the linked list chapter):</p>
+<ul>
+<li><strong>Cycle detection:</strong> <code>slow</code> moves 1, <code>fast</code> moves 2; they meet iff there is a cycle.</li>
+<li><strong>Middle node:</strong> when <code>fast</code> reaches the end, <code>slow</code> is at the middle.</li>
+<li><strong>k-th from end:</strong> advance <code>fast</code> by <code>k</code> first, then move both.</li>
+</ul>
+<h3>Shape C: Partition (Dutch national flag)</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">sort_colors</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>               <span class="c1"># values 0, 1, 2</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">mid</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">[</span><span class="n">lo</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">lo</span><span class="p">]</span>
+            <span class="n">lo</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">mid</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">mid</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">hi</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">hi</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span>
+            <span class="n">hi</span> <span class="o">-=</span> <span class="mi">1</span>                <span class="c1"># do NOT advance mid: swapped-in value is unchecked</span>
+    <span class="k">return</span> <span class="n">a</span>
+</code></pre>
+<h3>Pitfalls</h3>
+<ul>
+<li>Opposite-end two pointers need <strong>sorted</strong> data (or some monotonic property). Sorting loses original indices.</li>
+<li>Forgetting to skip duplicates in 3Sum/4Sum produces duplicate triplets.</li>
+<li><code>l &lt; r</code> versus <code>l &lt;= r</code>: use <code>&lt;</code> when you need two distinct elements.</li>
+</ul>
+<h3>Practice</h3>
+<p>Two Sum II, Valid Palindrome, Container With Most Water, 3Sum, Remove Duplicates from Sorted Array, Move Zeroes, Sort Colors, Linked List Cycle, Middle of the Linked List.</p>
+<hr/>
+<h2 data-search="Chapter 2. Sliding Window" id="part-1-section-4">Chapter 2. Sliding Window</h2><figure class="sketch" data-diagram="2"><figcaption><span>Worked sketch</span><h3>Longest substring without repeats</h3><p>Keep the active window valid before recording its length.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Longest substring without repeats. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>[a b]  b a</pre><p data-frame="">The window ab is valid. Best length: 2.</p></li><li><strong>Step 2</strong><pre>[a b b] a</pre><p data-frame="">The new b repeats. Shrink from the left until only one b remains.</p></li><li><strong>Step 3</strong><pre> a b [b a]</pre><p data-frame="">The window ba is valid. Best length stays 2.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>The answer is about a <strong>contiguous</strong> subarray or substring</li>
+<li>Keywords: <em>longest</em>, <em>shortest</em>, <em>at most k</em>, <em>contains all of</em>, <em>window of size k</em></li>
+<li>Adding and removing an element can <strong>incrementally update</strong> what you track</li>
+</ul>
+<h3>Core idea</h3>
+<p>Consecutive windows overlap almost completely. Moving the window one step changes exactly two things: one element enters on the right and one leaves on the left. Instead of recomputing the window's property from scratch (O(k) each), update it in O(1). Total cost drops from O(n*k) to O(n).</p>
+<h3>The universal skeleton</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">sliding_window</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="o">...</span>                      <span class="c1"># int, dict, Counter... whatever you track</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)):</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">right</span><span class="p">]</span>
+        <span class="n">window</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>                 <span class="c1"># expand: c enters</span>
+
+        <span class="k">while</span> <span class="n">left</span> <span class="o">&lt;=</span> <span class="n">right</span> <span class="ow">and</span> <span class="n">need_shrink</span><span class="p">(</span><span class="n">window</span><span class="p">):</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="n">window</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>          <span class="c1"># shrink: d leaves</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="c1"># window is now in a known state; record the answer here if needed</span>
+</code></pre>
+<p>Expand <code>right</code> always. Shrink <code>left</code> only when a condition says so. The three variants differ in <strong>when you shrink</strong> and <strong>when you record</strong>.</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Shrink condition</th>
+<th>Record answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed size</td>
+<td>window size &gt; k</td>
+<td>when size == k</td>
+</tr>
+<tr>
+<td>Longest valid</td>
+<td>while <strong>invalid</strong></td>
+<td>after the while loop</td>
+</tr>
+<tr>
+<td>Shortest valid</td>
+<td>while <strong>valid</strong></td>
+<td>inside the while loop</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Variant 1: Fixed-size window</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">max_sum_k</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">best</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[:</span><span class="n">k</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="n">cur</span> <span class="o">+=</span> <span class="n">a</span><span class="p">[</span><span class="n">right</span><span class="p">]</span> <span class="o">-</span> <span class="n">a</span><span class="p">[</span><span class="n">right</span> <span class="o">-</span> <span class="n">k</span><span class="p">]</span>    <span class="c1"># one in, one out</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p><strong>Permutation in String / Find All Anagrams.</strong> A permutation has the same character <em>multiset</em> as <code>s1</code>, hence the same length, so any matching substring has length exactly <code>len(s1)</code>. Duplicates in <code>s1</code> matter, so compare counts rather than presence.</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span> <span class="nf">check_inclusion</span><span class="p">(</span><span class="n">s1</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">need</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">s2</span><span class="p">[:</span><span class="n">k</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">window</span> <span class="o">==</span> <span class="n">need</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">)):</span>
+        <span class="n">window</span><span class="p">[</span><span class="n">s2</span><span class="p">[</span><span class="n">right</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">s2</span><span class="p">[</span><span class="n">right</span> <span class="o">-</span> <span class="n">k</span><span class="p">]</span>
+        <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">del</span> <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span>            <span class="c1"># dicts keep zero-count keys; delete so == works</span>
+        <span class="k">if</span> <span class="n">window</span> <span class="o">==</span> <span class="n">need</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre>
+<p>Dict-based counts work for any alphabet (alphanumeric, Unicode). Use <code>[0]*26</code> only when the alphabet is fixed and small.</p>
+<p><strong>The <code>matches</code> optimisation.</strong> Instead of comparing whole dicts, keep an integer <code>matches</code> = number of distinct needed characters whose window count equals the required count. Only the character being added or removed can change status, so update <code>matches</code> in O(1):</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span> <span class="nf">check_inclusion_fast</span><span class="p">(</span><span class="n">s1</span><span class="p">,</span> <span class="n">s2</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">need</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">target</span><span class="p">,</span> <span class="n">matches</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">need</span><span class="p">),</span> <span class="mi">0</span>
+
+    <span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">matches</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">def</span> <span class="nf">remove</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">matches</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span> <span class="n">matches</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">add</span><span class="p">(</span><span class="n">s2</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">matches</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">for</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s2</span><span class="p">)):</span>
+        <span class="n">add</span><span class="p">(</span><span class="n">s2</span><span class="p">[</span><span class="n">right</span><span class="p">])</span>
+        <span class="n">remove</span><span class="p">(</span><span class="n">s2</span><span class="p">[</span><span class="n">right</span> <span class="o">-</span> <span class="n">k</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">matches</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre>
+<h3>Variant 2: Longest valid window</h3>
+<p>The window may be invalid temporarily. Shrink <strong>while invalid</strong>, then record, because after repair the window is the largest valid one ending at <code>right</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_no_repeat</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{}</span>                          <span class="c1"># char -&gt; count in window</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">ans</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="n">seen</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">seen</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">seen</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>             <span class="c1"># invalid: duplicate present</span>
+            <span class="n">seen</span><span class="p">[</span><span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">ans</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>   <span class="c1"># record AFTER shrinking</span>
+    <span class="k">return</span> <span class="n">ans</span>
+</code></pre>
+<p><strong>At most k distinct characters:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_k_distinct</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">cnt</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">ans</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="n">cnt</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">cnt</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">cnt</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">k</span><span class="p">:</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="n">cnt</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">cnt</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">del</span> <span class="n">cnt</span><span class="p">[</span><span class="n">d</span><span class="p">]</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">ans</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ans</span>
+</code></pre>
+<p>Examples: Longest Substring Without Repeating Characters, Longest Substring with At Most K Distinct, Longest Repeating Character Replacement, Max Consecutive Ones III, Fruit Into Baskets.</p>
+<h3>Variant 3: Shortest valid window</h3>
+<p>The window becomes valid as you expand. Shrink <strong>while valid</strong>, recording each time, since each shrink tries for something smaller.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">min_subarray_len</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>       <span class="c1"># positive numbers only</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">ans</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">x</span>
+        <span class="k">while</span> <span class="n">total</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">:</span>         <span class="c1"># valid</span>
+            <span class="n">ans</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>   <span class="c1"># record INSIDE the loop</span>
+            <span class="n">total</span> <span class="o">-=</span> <span class="n">a</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">ans</span> <span class="o">==</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span> <span class="k">else</span> <span class="n">ans</span>
+</code></pre>
+<p><strong>Minimum Window Substring</strong> (the canonical hard instance, with <code>valid</code> as a matches counter):</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span> <span class="nf">min_window</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="n">need</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="mi">0</span>                          <span class="c1"># distinct chars of t fully satisfied</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">length</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span>
+                <span class="n">valid</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">valid</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">need</span><span class="p">):</span>      <span class="c1"># window covers t</span>
+            <span class="k">if</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">length</span><span class="p">:</span>
+                <span class="n">start</span><span class="p">,</span> <span class="n">length</span> <span class="o">=</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">d</span><span class="p">]:</span>
+                    <span class="n">valid</span> <span class="o">-=</span> <span class="mi">1</span>
+                <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">length</span> <span class="o">==</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span> <span class="k">else</span> <span class="n">s</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">length</span><span class="p">]</span>
+</code></pre>
+<h3>The "at most k" trick for counting</h3>
+<p>To count subarrays with <strong>exactly</strong> k of something, compute <code>atMost(k) - atMost(k - 1)</code>. <code>atMost</code> is a longest-style window that adds <code>right - left + 1</code> to the answer at each step (every subarray ending at <code>right</code> and starting in <code>[left, right]</code> is valid).</p>
+<h3>When sliding window does NOT work</h3>
+<ol>
+<li><strong>Negative numbers in sum problems.</strong> A bigger window no longer means a bigger sum, so shrinking is not justified. Use prefix sums plus a hash map (Chapter 3).</li>
+<li><strong>No monotonicity.</strong> If adding an element can flip the window between valid and invalid unpredictably, the shrink logic is unsound.</li>
+<li><strong>Non-contiguous selection</strong> (subsequences). Use DP instead.</li>
+<li><strong>Need window max/min.</strong> Combine with a monotonic deque (stack and queue chapter).</li>
+</ol>
+<h3>Pitfalls</h3>
+<ul>
+<li>Recording the answer in the wrong place (see the table above).</li>
+<li>Forgetting to delete zero-count keys when you compare dicts or use <code>len(dict)</code> as the distinct count.</li>
+<li>Off-by-one on window length: with inclusive indices it is <code>right - left + 1</code>.</li>
+</ul>
+<h3>Practice</h3>
+<p>Maximum Average Subarray I, Permutation in String, Find All Anagrams, Longest Substring Without Repeating Characters, Longest Repeating Character Replacement, Minimum Size Subarray Sum, Minimum Window Substring, Subarrays with K Different Integers.</p>
+<hr/>
+<h2 data-search="Chapter 3. Prefix Sum and Difference Array" id="part-1-section-5">Chapter 3. Prefix Sum and Difference Array</h2><figure class="sketch" data-diagram="3"><figcaption><span>Worked sketch</span><h3>Range sum · inclusive indices 1 through 3</h3><p>A prefix array with a leading zero makes the subtraction uniform.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Range sum · inclusive indices 1 through 3. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>a = [ 3, −2,  5,  1 ]</pre><p data-frame="">Build prefix sums one element at a time.</p></li><li><strong>Step 2</strong><pre>P = [ 0,  3,  1,  6,  7 ]</pre><p data-frame="">P[k] contains the sum of the first k elements.</p></li><li><strong>Step 3</strong><pre>P[4] − P[1] = 7 − 3 = 4</pre><p data-frame="">Check: −2 + 5 + 1 = 4.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Many <strong>range sum</strong> queries on a static array</li>
+<li>Subarray sum equals k, with negatives allowed</li>
+<li>Many <strong>range updates</strong> (add v to <code>[l, r]</code>) followed by one read</li>
+</ul>
+<h3>Core idea</h3>
+<p>Define <code>pre[i]</code> as the sum of the first <code>i</code> elements, with <code>pre[0] = 0</code>. Any range sum is a difference of two prefixes:</p>
+<p><code>sum(a[l..r]) = pre[r + 1] - pre[l]</code></p>
+<p>The leading zero in <code>pre</code> removes special cases for ranges starting at index 0.</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">PrefixSum</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pre</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">x</span>
+
+    <span class="k">def</span> <span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span>             <span class="c1"># inclusive</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">pre</span><span class="p">[</span><span class="n">l</span><span class="p">]</span>
+</code></pre>
+<h3>Prefix sum plus hash map: subarray sum equals k</h3>
+<p>A subarray <code>(j, i]</code> sums to <code>k</code> exactly when <code>pre[i] - pre[j] = k</code>, i.e. <code>pre[j] = pre[i] - k</code>. Scan left to right, and for each prefix count how many earlier prefixes equal <code>pre[i] - k</code>. This works with negative numbers, unlike a sliding window.</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span> <span class="nf">subarray_sum</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">count</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>                       <span class="c1"># empty prefix</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">ans</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">:</span>
+        <span class="n">cur</span> <span class="o">+=</span> <span class="n">x</span>
+        <span class="n">ans</span> <span class="o">+=</span> <span class="n">count</span><span class="p">[</span><span class="n">cur</span> <span class="o">-</span> <span class="n">k</span><span class="p">]</span>
+        <span class="n">count</span><span class="p">[</span><span class="n">cur</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">ans</span>
+</code></pre>
+<p>The same idea with <code>cur % k</code> solves <em>subarray sums divisible by k</em>, and with 0/1 mapped to -1/+1 solves <em>contiguous array</em> (equal 0s and 1s).</p>
+<h3>2D prefix sum</h3>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">Matrix</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+        <span class="n">R</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">C</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">R</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">R</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">C</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+                                        <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">])</span>
+
+    <span class="k">def</span> <span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">c1</span><span class="p">,</span> <span class="n">r2</span><span class="p">,</span> <span class="n">c2</span><span class="p">):</span>   <span class="c1"># inclusive corners</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">r2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">c2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">p</span><span class="p">[</span><span class="n">r1</span><span class="p">][</span><span class="n">c2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+                <span class="o">-</span> <span class="n">p</span><span class="p">[</span><span class="n">r2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">c1</span><span class="p">]</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="n">r1</span><span class="p">][</span><span class="n">c1</span><span class="p">])</span>
+</code></pre>
+<p>Inclusion-exclusion: take the big rectangle, subtract the two strips, add back the doubly subtracted corner.</p>
+<h3>Difference array: the inverse of prefix sum</h3>
+<p>Store <code>diff[i] = a[i] - a[i - 1]</code>. Adding <code>v</code> to every element in <code>[l, r]</code> becomes two point updates, and the original array is recovered by taking a prefix sum of <code>diff</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">range_add</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">updates</span><span class="p">):</span>             <span class="c1"># updates: (l, r, v), inclusive</span>
+    <span class="n">diff</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">updates</span><span class="p">:</span>
+        <span class="n">diff</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">+=</span> <span class="n">v</span>
+        <span class="n">diff</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">v</span>
+    <span class="n">res</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">cur</span> <span class="o">+=</span> <span class="n">diff</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<p>Examples: Car Pooling, Corporate Flight Bookings, Range Addition, meeting-room overlap counting.</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many range queries, no updates</td>
+<td>prefix sum</td>
+</tr>
+<tr>
+<td>Many range updates, one final read</td>
+<td>difference array</td>
+</tr>
+<tr>
+<td>Both interleaved</td>
+<td>Fenwick tree or segment tree</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Pitfalls</h3>
+<ul>
+<li>Forgetting <code>count[0] = 1</code> in the hash-map version (misses subarrays starting at index 0).</li>
+<li>Index shift: <code>pre</code> has length <code>n + 1</code>.</li>
+<li>In Python <code>%</code> returns non-negative for a positive modulus, but in other languages normalise negatives.</li>
+</ul>
+<h3>Practice</h3>
+<p>Range Sum Query (immutable and 2D), Subarray Sum Equals K, Subarray Sums Divisible by K, Contiguous Array, Product of Array Except Self, Car Pooling.</p>
+<hr/>
+<h2 data-search="Chapter 4. Binary Search" id="part-1-section-6">Chapter 4. Binary Search</h2><figure class="sketch" data-diagram="4"><figcaption><span>Worked sketch</span><h3>Lower bound · first index with value ≥ 4</h3><p>Use a half-open search interval and keep a possible first match.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Lower bound · first index with value ≥ 4. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>[1, 4, 4, 7, 9]   lo=0, hi=5</pre><p data-frame="">mid=2. Value 4 qualifies, so hi=2.</p></li><li><strong>Step 2</strong><pre>[1, 4, 4, 7, 9]   lo=0, hi=2</pre><p data-frame="">mid=1. Value 4 qualifies, so hi=1.</p></li><li><strong>Step 3</strong><pre>[1, 4, 4, 7, 9]   lo=0, hi=1</pre><p data-frame="">mid=0. Value 1 is too small, so lo=1. Return 1.</p></li></ol></details></figure>
+<h3>When to use it</h3>
+<ul>
+<li>Sorted array lookups</li>
+<li>Any problem where you can define a <strong>monotonic predicate</strong> over a search space: <code>False False False True True True</code></li>
+<li>"Minimise the maximum" or "maximise the minimum" phrasing (binary search on the answer)</li>
+</ul>
+<h3>Core idea</h3>
+<p>Binary search is not really about arrays. It is about a predicate <code>ok(x)</code> that flips from false to true exactly once. Find the boundary by repeatedly halving. Once you see it this way, the same loop solves everything.</p>
+<h3>The one template to memorise: leftmost True</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">first_true</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">ok</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Smallest x in [lo, hi] with ok(x) True; returns hi + 1 if none."""</span>
+    <span class="n">hi</span> <span class="o">+=</span> <span class="mi">1</span>                            <span class="c1"># half-open [lo, hi)</span>
+    <span class="k">while</span> <span class="n">lo</span> <span class="o">&lt;</span> <span class="n">hi</span><span class="p">:</span>
+        <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="k">if</span> <span class="n">ok</span><span class="p">(</span><span class="n">mid</span><span class="p">):</span>
+            <span class="n">hi</span> <span class="o">=</span> <span class="n">mid</span>                   <span class="c1"># mid might be the answer; keep it</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">lo</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span>               <span class="c1"># mid is too small; discard it</span>
+    <span class="k">return</span> <span class="n">lo</span>
+</code></pre>
+<p>Invariant: the answer is always in <code>[lo, hi]</code>. Each step strictly shrinks the interval, so it terminates, and <code>lo == hi</code> at the end is the boundary.</p>
+<p>Everything else is a choice of predicate:</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Predicate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lower bound (first index with a[i] &gt;= x)</td>
+<td><code>a[i] &gt;= x</code></td>
+</tr>
+<tr>
+<td>Upper bound (first index with a[i] &gt; x)</td>
+<td><code>a[i] &gt; x</code></td>
+</tr>
+<tr>
+<td>Exact match</td>
+<td>lower bound, then check <code>a[i] == x</code></td>
+</tr>
+<tr>
+<td>First/last occurrence</td>
+<td>lower bound / upper bound minus 1</td>
+</tr>
+<tr>
+<td>Insert position</td>
+<td>lower bound</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">lower_bound</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">first_true</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">x</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">upper_bound</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">first_true</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">x</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">search_range</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">lower_bound</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span> <span class="n">upper_bound</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">]</span> <span class="k">if</span> <span class="n">lo</span> <span class="o">&lt;=</span> <span class="n">hi</span> <span class="k">else</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</code></pre>
+<p>Python's <code>bisect_left</code> and <code>bisect_right</code> are exactly these two functions.</p>
+<h3>Binary search on the answer</h3>
+<p>When the answer is a number and you can cheaply check <em>"is value x feasible?"</em>, with feasibility monotonic in <code>x</code>, search over <code>x</code> instead of over an array.</p>
+<p><strong>Koko Eating Bananas</strong> (minimum speed to finish in <code>h</code> hours):</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">math</span> <span class="kn">import</span> <span class="n">ceil</span>
+
+<span class="k">def</span> <span class="nf">min_eating_speed</span><span class="p">(</span><span class="n">piles</span><span class="p">,</span> <span class="n">h</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">ok</span><span class="p">(</span><span class="n">speed</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">ceil</span><span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">speed</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">piles</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">h</span>
+    <span class="k">return</span> <span class="n">first_true</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">piles</span><span class="p">),</span> <span class="n">ok</span><span class="p">)</span>
+</code></pre>
+<p><strong>Capacity to Ship Packages in D Days:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">ship_within_days</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">days</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">ok</span><span class="p">(</span><span class="n">cap</span><span class="p">):</span>
+        <span class="n">need</span><span class="p">,</span> <span class="n">load</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">weights</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">load</span> <span class="o">+</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="n">cap</span><span class="p">:</span>
+                <span class="n">need</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">load</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">load</span> <span class="o">+=</span> <span class="n">w</span>
+        <span class="k">return</span> <span class="n">need</span> <span class="o">&lt;=</span> <span class="n">days</span>
+    <span class="k">return</span> <span class="n">first_true</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">weights</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">weights</span><span class="p">),</span> <span class="n">ok</span><span class="p">)</span>
+</code></pre>
+<p>Recipe for these problems:</p>
+<ol>
+<li>Identify what you are searching for (speed, capacity, distance, time).</li>
+<li>Set <code>lo</code> to the smallest possible answer and <code>hi</code> to a safe upper bound.</li>
+<li>Write <code>ok(x)</code> as a greedy O(n) feasibility check.</li>
+<li>Confirm monotonicity: if <code>x</code> works, does <code>x + 1</code> also work (or the reverse)?</li>
+<li>Call <code>first_true</code>.</li>
+</ol>
+<h3>Rotated sorted array</h3>
+<p>One half of <code>[lo, hi]</code> is always sorted. Decide which, then check whether the target lies in it.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">search_rotated</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">lo</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">:</span>
+        <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">mid</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">lo</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]:</span>                    <span class="c1"># left half sorted</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">lo</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">target</span> <span class="o">&lt;</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]:</span>
+                <span class="n">hi</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">-</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">lo</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>                                  <span class="c1"># right half sorted</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">mid</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">target</span> <span class="o">&lt;=</span> <span class="n">a</span><span class="p">[</span><span class="n">hi</span><span class="p">]:</span>
+                <span class="n">lo</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">hi</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+</code></pre>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Infinite loops</strong> from <code>lo = mid</code> with floor division. The template above always moves <code>lo</code> to <code>mid + 1</code> or <code>hi</code> to <code>mid</code>, so it cannot stall.</li>
+<li><strong>Overflow</strong> in other languages: use <code>lo + (hi - lo) // 2</code>.</li>
+<li><strong>Non-monotonic predicate.</strong> If it is not <code>F...FT...T</code>, binary search is invalid. Test with a tiny example before coding.</li>
+<li>Wrong bounds on answer search: <code>hi</code> must be feasible, <code>lo</code> must not exceed the true answer.</li>
+</ul>
+<h3>Practice</h3>
+<p>Binary Search, Search Insert Position, Find First and Last Position, Search in Rotated Sorted Array, Find Minimum in Rotated Sorted Array, Koko Eating Bananas, Capacity to Ship Packages, Split Array Largest Sum, Median of Two Sorted Arrays.</p>
+<hr/>
+<p><em>Coming in the next parts: linked lists, stacks and queues (including monotonic stack/deque), hashing, trees, backtracking, graphs, dynamic programming, greedy, heaps, union-find, tries, bit manipulation, and math.</em></p></section>
+<nav class="page-links" aria-label="Continue reading"><a href="index.html">Index</a><a href="part-1.html" aria-current="page">Part 1</a><a href="part-2.html">Part 2</a><a href="part-3.html">Part 3</a><a href="part-4.html">Part 4</a><a href="practice.html">Practice</a><a href="courses.html">Study tracks</a></nav></main></div>
+<script type="application/json" id="visual-data">{"1": {"values": [1, 2, 4, 6, 8], "states": [[[0, 4], ["L", "", "", "", "R"]], [[1, 4], ["", "L", "", "", "R"]]]}, "2": {"values": ["a", "b", "b", "a"], "states": [[[0, 1], ["L", "R", "", ""]], [[0, 1, 2], ["L", "repeat", "R", ""]], [[2, 3], ["", "", "L", "R"]]]}, "3": {"values": [0, 3, 1, 6, 7], "states": [[[], ["P₀", "P₁", "P₂", "P₃", "P₄"]], [[1, 4], ["", "subtract", "", "", "take"]], [[1, 4], ["", "P₁", "", "", "P₄"]]]}, "4": {"values": [1, 4, 4, 7, 9], "states": [[[0, 1, 2, 3, 4], ["lo", "", "mid", "", ""]], [[0, 1], ["lo", "mid", "hi", "", ""]], [[0], ["mid", "hi", "", "", ""]]]}}</script><script src="diagrams.js"></script></body></html>
