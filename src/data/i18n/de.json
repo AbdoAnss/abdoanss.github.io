@@ -14,8 +14,6 @@
     "location": "Paris, Frankreich",
     "intro": "Komplexe Backend-Anforderungen in einfache, verlässliche Software verwandeln.",
     "availability": "Verfügbar für neue Projekte; lass uns sprechen!",
-    "send_email": "E-Mail senden",
-    "resume": "Lebenslauf",
     "github": "GitHub"
   },
   "tech_stack": {
@@ -38,7 +36,7 @@
     "title": "Aktuelle Beiträge",
     "all_title": "Blog & Technische Notizen",
     "all_subtitle": "Technische Analysen, Systemarchitektur und Software-Engineering.",
-    "view_all": "Alle Beiträge ansehen →",
+    "view_all": "Alle Beiträge ansehen",
     "min_read": "Min. Lesezeit",
     "published_on": "Veröffentlicht am"
   },

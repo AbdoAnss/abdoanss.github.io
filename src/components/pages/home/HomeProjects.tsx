@@ -10,12 +10,16 @@ import { Card, CardContent, CardHeader, CardIndicator, CardTitle } from '@/compo
 import { Icon } from '@/components/ui/Icon'
 import projectsData from '@/data/projects.json'
 import { getDictionary, getLocalizedPath, type Locale } from '@/lib/i18n'
-import { SiGo, SiNextdotjs } from 'react-icons/si'
+import { SiGo, SiNeo4J, SiNextdotjs, SiPython, SiSpringboot } from 'react-icons/si'
 import type { HTMLAttributes } from 'react'
 
 const projectIcons: Record<string, React.ReactNode> = {
   'go-fantasy-pl': <SiGo className="size-4 text-[#00ADD8]" />,
-  'Portfolio Website': <SiNextdotjs className="size-4 text-foreground" />,
+  'microservices-graph': <SiNeo4J className="size-4 text-[#4581C3]" />,
+  'spring-microservices': <SiSpringboot className="size-4 text-[#6BA539]" />,
+  'public-tenders': <SiPython className="size-4 text-[#3776AB]" />,
+  'aseds-store': <SiNextdotjs className="size-4 text-foreground" />,
+  portfolio: <SiNextdotjs className="size-4 text-foreground" />,
 }
 
 export interface HomeProjectsProps extends HTMLAttributes<HTMLElement> {
@@ -42,11 +46,11 @@ export function HomeProjects({ locale = 'en', ...props }: HomeProjectsProps) {
             : project.link
 
           return (
-            <Card key={project.name}>
+            <Card key={project.id}>
               <CardHeader>
                 <div className="flex items-center gap-2.5">
                   <div className="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted/50">
-                    {projectIcons[project.name] || <SiNextdotjs className="size-4 text-foreground" />}
+                    {projectIcons[project.id]}
                   </div>
 
                   <CardTitle>
@@ -64,9 +68,11 @@ export function HomeProjects({ locale = 'en', ...props }: HomeProjectsProps) {
                     )}
                   </CardTitle>
 
-                  <Badge variant={project.statusVariant as BadgeVariant} size="sm">
-                    {project.status}
-                  </Badge>
+                  {project.status && (
+                    <Badge variant={project.statusVariant as BadgeVariant} size="sm">
+                      {project.status}
+                    </Badge>
+                  )}
                 </div>
               </CardHeader>
 
