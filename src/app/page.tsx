@@ -28,7 +28,6 @@ const profilePageSchema = {
     identifier: siteUrl,
     description: siteMetadata.description,
     url: siteUrl,
-    email: links.email,
     homeLocation: {
       '@type': 'Place',
       name: 'Paris, France',

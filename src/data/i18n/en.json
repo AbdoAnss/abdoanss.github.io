@@ -14,8 +14,6 @@
     "location": "Paris, France",
     "intro": "Turning complex backend requirements into simple, reliable software.",
     "availability": "Available for new projects; let's talk!",
-    "send_email": "Send email",
-    "resume": "Resume",
     "github": "GitHub"
   },
   "tech_stack": {
@@ -38,7 +36,7 @@
     "title": "Recent Posts",
     "all_title": "Writing & Engineering Blog",
     "all_subtitle": "Technical deep dives, systems architecture, and software engineering notes.",
-    "view_all": "View all posts →",
+    "view_all": "View all posts",
     "min_read": "min read",
     "published_on": "Published on"
   },

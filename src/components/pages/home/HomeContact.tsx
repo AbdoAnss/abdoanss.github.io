@@ -12,7 +12,7 @@ export function HomeContact({ locale = 'en', ...props }: HomeContactProps) {
   const dict = getDictionary(locale)
 
   return (
-    <section {...props}>
+    <section id="contact" className="scroll-mt-24" {...props}>
       <SectionHeader>
         <SectionHeaderTitle>{dict.contact.title}</SectionHeaderTitle>
       </SectionHeader>
@@ -20,9 +20,9 @@ export function HomeContact({ locale = 'en', ...props }: HomeContactProps) {
       <div className="space-y-2 text-sm leading-relaxed text-muted-foreground text-pretty">
         <p>
           {dict.contact.text_prefix}{' '}
-          <TextLink href={`mailto:${links.email}`} className="font-mono text-foreground">
+          <span className="font-mono text-foreground">
             {links.email}
-          </TextLink>
+          </span>
         </p>
         <p>
           {dict.contact.or_connect}{' '}

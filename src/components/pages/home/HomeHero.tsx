@@ -5,7 +5,6 @@ import { PageTitle } from '@/components/layout/PageTitle'
 import { buttonVariants } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import links from '@/data/links.json'
-import { ResumeDropdown } from './ResumeDropdown'
 import { TypewriterAvailability } from './TypewriterAvailability'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -49,13 +48,11 @@ export function HomeHero({ locale = 'en', ...props }: HomeHeroProps) {
       <div className="flex flex-wrap items-center gap-3">
         <Link
           className={cn(buttonVariants({ variant: 'default' }))}
-          href={`mailto:${links.email}`}
+          href="#contact"
         >
           <Icon icon={Mail01Icon} />
-          {dict.hero.send_email}
+          {dict.contact.title}
         </Link>
-
-        <ResumeDropdown label={dict.hero.resume} />
 
         <Link
           className={cn(buttonVariants({ variant: 'secondary' }))}

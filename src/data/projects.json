@@ -19,6 +19,74 @@
     }
   },
   {
+    "id": "microservices-graph",
+    "name": "Microservices Graph Manager",
+    "link": "https://github.com/AbdoAnss/cyclic-dependency-microservices-detection",
+    "isInternal": false,
+    "locales": {
+      "en": {
+        "description": "Dependency graph editor backed by Neo4j. Uses Tarjan's algorithm to find cycles between services."
+      },
+      "fr": {
+        "description": "Éditeur de graphes de dépendances avec Neo4j. Utilise l’algorithme de Tarjan pour détecter les cycles entre services."
+      },
+      "de": {
+        "description": "Editor für Abhängigkeitsgraphen mit Neo4j. Erkennt Zyklen zwischen Diensten mit dem Tarjan-Algorithmus."
+      }
+    }
+  },
+  {
+    "id": "spring-microservices",
+    "name": "Spring Boot, gRPC & Kafka",
+    "link": "https://github.com/AbdoAnss/spring-boot-grpc-kafka-microservices",
+    "isInternal": false,
+    "locales": {
+      "en": {
+        "description": "Product and order services that use gRPC for synchronous calls and Kafka for asynchronous events."
+      },
+      "fr": {
+        "description": "Services de gestion des produits et des commandes avec gRPC pour les appels synchrones et Kafka pour les événements asynchrones."
+      },
+      "de": {
+        "description": "Produkt- und Bestelldienste mit gRPC für synchrone Aufrufe und Kafka für asynchrone Ereignisse."
+      }
+    }
+  },
+  {
+    "id": "public-tenders",
+    "name": "Moroccan Public Tenders",
+    "link": "https://github.com/AbdoAnss/marchespublics-scraper",
+    "isInternal": false,
+    "locales": {
+      "en": {
+        "description": "Python pipeline that collects cleaning-services contract awards, extracts data from scanned PDFs with OCR, and exports bid data from SQLite to Excel."
+      },
+      "fr": {
+        "description": "Pipeline Python qui collecte les résultats des marchés de nettoyage, extrait les données des PDF numérisés par OCR et les exporte de SQLite vers Excel."
+      },
+      "de": {
+        "description": "Python-Pipeline, die Vergaben für Reinigungsleistungen erfasst, gescannte PDFs per OCR ausliest und Angebotsdaten aus SQLite nach Excel exportiert."
+      }
+    }
+  },
+  {
+    "id": "aseds-store",
+    "name": "Aseds Store",
+    "link": "https://github.com/AbdoAnss/next-prisma-store",
+    "isInternal": false,
+    "locales": {
+      "en": {
+        "description": "E-commerce app with product search, a cart, checkout, and order management. Built with Next.js, Prisma, and PostgreSQL."
+      },
+      "fr": {
+        "description": "Boutique en ligne avec recherche de produits, panier, paiement et gestion des commandes. Développée avec Next.js, Prisma et PostgreSQL."
+      },
+      "de": {
+        "description": "Onlineshop mit Produktsuche, Warenkorb, Checkout und Bestellverwaltung. Entwickelt mit Next.js, Prisma und PostgreSQL."
+      }
+    }
+  },
+  {
     "id": "portfolio",
     "name": "Portfolio Website",
     "status": "Active",

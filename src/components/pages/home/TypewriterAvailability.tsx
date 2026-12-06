@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import links from '@/data/links.json'
 
 interface TypewriterAvailabilityProps {
   text: string
@@ -47,9 +46,9 @@ export function TypewriterAvailability({ text }: TypewriterAvailabilityProps) {
   return (
     <div className="pt-1 font-mono text-xs min-h-[1.5rem] flex items-center">
       <Link
-        href={`mailto:${links.email}`}
+        href="#contact"
+        aria-label={text}
         className="group inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground select-none"
-        title="Send an email to discuss projects"
       >
         <span className="relative flex size-2 shrink-0">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
