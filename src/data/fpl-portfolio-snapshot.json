@@ -1,0 +1,89 @@
+{
+  "season": "2026-27",
+  "observedAt": "2026-12-14T21:00:05.022Z",
+  "rosterPlayers": 683,
+  "historyPlayers": 132,
+  "appearancePlayers": 103,
+  "players": [
+    {
+      "name": "B.Fernandes",
+      "club": "Man Utd",
+      "price": 11.7,
+      "ownership": 21.0,
+      "points": 33,
+      "minutes": 450,
+      "weeks": "5/5",
+      "xg": 1.98
+    },
+    {
+      "name": "Alysson",
+      "club": "Aston Villa",
+      "price": 5.0,
+      "ownership": 1.8,
+      "points": 33,
+      "minutes": 317,
+      "weeks": "5/5",
+      "xg": 1.0
+    },
+    {
+      "name": "Hill",
+      "club": "Bournemouth",
+      "price": 5.9,
+      "ownership": 10.4,
+      "points": 31,
+      "minutes": 450,
+      "weeks": "5/5",
+      "xg": 0.39
+    },
+    {
+      "name": "O.Dango",
+      "club": "Brentford",
+      "price": 6.3,
+      "ownership": 2.3,
+      "points": 30,
+      "minutes": 376,
+      "weeks": "5/5",
+      "xg": 1.09
+    },
+    {
+      "name": "Verbruggen",
+      "club": "Brighton",
+      "price": 4.9,
+      "ownership": 27.6,
+      "points": 29,
+      "minutes": 450,
+      "weeks": "5/5",
+      "xg": 0.0
+    },
+    {
+      "name": "Haaland",
+      "club": "Man City",
+      "price": 15.8,
+      "ownership": 77.9,
+      "points": 27,
+      "minutes": 450,
+      "weeks": "5/5",
+      "xg": 3.26
+    },
+    {
+      "name": "Ajer",
+      "club": "Brentford",
+      "price": 4.7,
+      "ownership": 6.1,
+      "points": 26,
+      "minutes": 450,
+      "weeks": "5/5",
+      "xg": 0.93
+    },
+    {
+      "name": "Evanilson",
+      "club": "Bournemouth",
+      "price": 6.7,
+      "ownership": 31.0,
+      "points": 26,
+      "minutes": 426,
+      "weeks": "5/5",
+      "xg": 2.35
+    }
+  ]
+}

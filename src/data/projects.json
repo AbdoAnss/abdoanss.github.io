@@ -1,5 +1,22 @@
 [
   {
+    "id": "fpl-data-platform",
+    "name": "Fantasy Premier League Data Platform",
+    "link": "/projects/fpl-data-platform",
+    "isInternal": true,
+    "locales": {
+      "en": {
+        "description": "Hourly ingestion, replayable Bronze storage, Delta Lake transformations, and a Databricks dashboard. Explore an interactive snapshot."
+      },
+      "fr": {
+        "description": "Collecte horaire, stockage Bronze rejouable, transformations Delta Lake et tableau de bord Databricks. Explorez un instantané interactif."
+      },
+      "de": {
+        "description": "Stündliche Erfassung, wiederverarbeitbare Bronze-Daten, Delta-Lake-Transformationen und ein Databricks-Dashboard. Interaktive Momentaufnahme ansehen."
+      }
+    }
+  },
+  {
     "id": "go-fantasy-pl",
     "name": "go-fantasy-pl",
     "status": "Active",

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { LinkSquare02Icon } from '@hugeicons/core-free-icons'
+import { DatabaseIcon, LinkSquare02Icon } from '@hugeicons/core-free-icons'
 import {
   SectionHeader,
   SectionHeaderText,
@@ -14,6 +14,7 @@ import { SiGo, SiNeo4J, SiNextdotjs, SiPython, SiSpringboot } from 'react-icons/
 import type { HTMLAttributes } from 'react'
 
 const projectIcons: Record<string, React.ReactNode> = {
+  'fpl-data-platform': <Icon icon={DatabaseIcon} className="size-4 text-emerald-700 dark:text-emerald-400" />,
   'go-fantasy-pl': <SiGo className="size-4 text-[#00ADD8]" />,
   'microservices-graph': <SiNeo4J className="size-4 text-[#4581C3]" />,
   'spring-microservices': <SiSpringboot className="size-4 text-[#6BA539]" />,
