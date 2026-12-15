@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: LangPageProps): Promise<Metad
   const dict = getDictionary(lang as Locale)
 
   return {
-    title: dict.hero.role,
+    title: `${dict.hero.name} — ${dict.hero.location}`,
     description: dict.hero.intro,
     alternates: {
       canonical: `/${lang}`,
@@ -48,12 +48,12 @@ export default async function LocalizedHomePage({ params }: LangPageProps) {
   const locale = lang as Locale
 
   return (
-    <Container className="max-w-[1104px] space-y-16">
+    <Container className="space-y-12">
       <HomeHero locale={locale} />
-      <HomeProjects locale={locale} />
-      <HomeExperience locale={locale} />
       <HomeTechStack locale={locale} />
+      <HomeExperience locale={locale} />
       <HomeEducation locale={locale} />
+      <HomeProjects locale={locale} />
       <HomePosts locale={locale} />
       <HomeSocials locale={locale} />
       <HomeContact locale={locale} />

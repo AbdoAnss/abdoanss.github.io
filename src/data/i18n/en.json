@@ -12,11 +12,9 @@
     "name": "Anssem Abdessamad",
     "location_prefix": "A backend software engineer based in",
     "location": "Paris, France",
-    "intro": "I build data pipelines and APIs, from processing financial records at SAP to tracking Premier League stats in a lakehouse.",
-    "availability": "Available for work",
-    "github": "GitHub",
-    "role": "Data engineering & backend systems",
-    "cta": "Get in touch"
+    "intro": "Turning complex backend requirements into simple, reliable software.",
+    "availability": "Available for new projects; let's talk!",
+    "github": "GitHub"
   },
   "tech_stack": {
     "title": "Tech Stack",
@@ -32,10 +30,7 @@
   },
   "projects": {
     "title": "Projects",
-    "subtitle": "Selected software engineering and open-source projects:",
-    "all": "All",
-    "how": "How it works",
-    "source": "View source"
+    "subtitle": "Selected software engineering and open-source projects:"
   },
   "posts": {
     "title": "Recent Posts",

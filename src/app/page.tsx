@@ -52,12 +52,12 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageSchema) }}
       />
 
-      <Container className="max-w-[1104px] space-y-16">
+      <Container className="space-y-12">
         <HomeHero />
-        <HomeProjects />
-        <HomeExperience />
         <HomeTechStack />
+        <HomeExperience />
         <HomeEducation />
+        <HomeProjects />
         <HomePosts />
         <HomeSocials />
         <HomeContact />

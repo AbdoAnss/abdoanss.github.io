@@ -13,7 +13,7 @@ export function SectionHeaderTitle({ className, children, ...props }: HTMLAttrib
   return (
     <h2
       className={cn(
-        'font-heading text-2xl font-semibold tracking-tight text-foreground',
+        'font-heading text-xs font-semibold tracking-wider text-foreground uppercase',
         className
       )}
       {...props}

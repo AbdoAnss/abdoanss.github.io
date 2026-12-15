@@ -12,11 +12,9 @@
     "name": "Anssem Abdessamad",
     "location_prefix": "Backend-Softwareentwickler in",
     "location": "Paris, Frankreich",
-    "intro": "Ich entwickle Datenpipelines und APIs, von der Verarbeitung von Finanzdaten bei SAP bis zur Analyse von Premier-League-Statistiken im Lakehouse.",
-    "availability": "Verfügbar",
-    "github": "GitHub",
-    "role": "Data Engineering & Backend-Systeme",
-    "cta": "Kontakt"
+    "intro": "Komplexe Backend-Anforderungen in einfache, verlässliche Software verwandeln.",
+    "availability": "Verfügbar für neue Projekte; lass uns sprechen!",
+    "github": "GitHub"
   },
   "tech_stack": {
     "title": "Tech Stack",
@@ -32,10 +30,7 @@
   },
   "projects": {
     "title": "Projekte",
-    "subtitle": "Ausgewählte Software- und Open-Source-Projekte:",
-    "all": "Alle",
-    "how": "Funktionsweise",
-    "source": "Quellcode"
+    "subtitle": "Ausgewählte Software- und Open-Source-Projekte:"
   },
   "posts": {
     "title": "Aktuelle Beiträge",

@@ -5,9 +5,6 @@ import {
 } from '@/components/layout/SectionHeader'
 import {
   SiGo,
-  SiDatabricks,
-  SiApachespark,
-  SiApachekafka,
   SiSpringboot,
   SiPython,
   SiCelery,
@@ -31,9 +28,6 @@ interface TechItem {
 }
 
 const techItems: TechItem[] = [
-  { name: 'PySpark', icon: <SiApachespark className="size-3.5 text-orange-600" /> },
-  { name: 'Databricks', icon: <SiDatabricks className="size-3.5 text-red-500" /> },
-  { name: 'Kafka', icon: <SiApachekafka className="size-3.5" /> },
   { name: 'Go', icon: <SiGo className="size-3.5 text-[#00ADD8]" /> },
   { name: 'Java', icon: <FaJava className="size-3.5 text-[#ED8B00]" /> },
   { name: 'Spring Boot', icon: <SiSpringboot className="size-3.5 text-[#6DB33F]" /> },
@@ -61,14 +55,18 @@ export function HomeTechStack({ locale = 'en', ...props }: HomeTechStackProps) {
     <section {...props}>
       <SectionHeader>
         <SectionHeaderTitle>{dict.tech_stack.title}</SectionHeaderTitle>
-        <SectionHeaderText>{dict.tech_stack.subtitle}</SectionHeaderText>
+        <SectionHeaderText>
+          {dict.tech_stack.subtitle}
+        </SectionHeaderText>
       </SectionHeader>
 
       <ul className="flex flex-wrap items-center gap-2">
         {techItems.map((item) => (
           <li key={item.name}>
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-mono text-foreground shadow-2xs hover:border-foreground/25 hover:bg-muted/50 transition-colors">
-              <span className="shrink-0 flex items-center justify-center">{item.icon}</span>
+              <span className="shrink-0 flex items-center justify-center">
+                {item.icon}
+              </span>
               <span>{item.name}</span>
             </div>
           </li>

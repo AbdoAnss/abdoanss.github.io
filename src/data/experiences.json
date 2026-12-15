@@ -3,45 +3,46 @@
     "id": "sap",
     "company": "SAP",
     "fullCompany": "SAP France, Paris",
+    "status": "Current",
+    "statusVariant": "emerald",
     "logo": "/logos/sap.svg",
-    "skills": [
-      "Java",
-      "Spring Boot",
-      "SAP BTP",
-      "Redis",
-      "Python",
-      "Pydantic AI",
-      "Jenkins"
-    ],
+    "highlight": true,
+    "skills": ["Java", "Spring Boot", "Python", "Redis", "SAP BTP", "S/4HANA", "Joule", "SonarQube", "Pydantic", "Jenkins"],
     "locales": {
       "en": {
-        "title": "Software & Applied AI Engineering Intern",
-        "period": "Apr – Sep 2026",
+        "title": "Software Engineer",
+        "period": "04/2026 - 09/2026",
         "location": "Paris, France",
-        "description": "My Python agent in SAP Joule helped engineers diagnose failed ETL pipelines in under 30 seconds, down from over five minutes.",
+        "status": "Current",
+        "description": "Engineered enterprise cloud pipelines on SAP BTP with Java Spring Boot, high-throughput S/4HANA processing, Redis caching, and A2A conversational AI agents integrated with Joule.",
         "highlights": [
-          "I built a Spring Boot pipeline on SAP BTP that turned financial records and ETL logs from four systems into structured JSON, processing about 50,000 records per run.",
-          "On a 500,000-row dataset, pagination and Redis caching brought API response times from over a minute to about 200 ms on cache hits."
+          "Developed and deployed a data extraction pipeline on SAP BTP using Java Spring Boot, processing 50,000 S/4HANA records in under 10 seconds with a Redis cache reducing data access latency.",
+          "Developed an AI agent in Python following the A2A protocol to query data from the Java backend and display summaries inside the Joule chatbot.",
+          "Collaborated with team members to improve the codebase and technical documentation."
         ]
       },
       "fr": {
-        "title": "Stagiaire en génie logiciel et IA appliquée",
-        "period": "Avr. – sept. 2026",
+        "title": "Software Engineer",
+        "period": "Avr. 2026 – Sept. 2026",
         "location": "Paris, France",
-        "description": "Mon agent Python dans SAP Joule a réduit le temps de diagnostic des échecs ETL de plus de cinq minutes à moins de 30 secondes.",
+        "status": "En cours",
+        "description": "Ingénierie de pipelines cloud sur SAP BTP avec Java Spring Boot, traitement de 50 000 lignes S/4HANA, cache Redis et agent IA conversationnel A2A intégré dans Joule.",
         "highlights": [
-          "Sur SAP BTP, j’ai développé un pipeline Spring Boot qui convertit en JSON environ 50 000 enregistrements financiers et journaux ETL issus de quatre systèmes par exécution.",
-          "Sur 500 000 lignes, la pagination et le cache Redis ont ramené la latence de l’API de plus d’une minute à environ 200 ms en cas de succès du cache."
+          "Développé et déployé un pipeline d'extraction de données sur SAP BTP avec Java Spring Boot permettant de traiter 50 000 lignes S/4HANA en moins de 10 secondes avec un cache Redis réduisant le temps d'accès aux données.",
+          "Développé un agent AI en Python suivant le protocole A2A permettant de requêter les données à partir du backend Java et afficher un résumé dans notre chatbot Joule.",
+          "Collaboration avec les membres de l'équipe pour améliorer la base de code et la documentation."
         ]
       },
       "de": {
-        "title": "Praktikum in Softwareentwicklung und angewandter KI",
-        "period": "Apr. – Sept. 2026",
+        "title": "Software Engineer",
+        "period": "04/2026 - 09/2026",
         "location": "Paris, Frankreich",
-        "description": "Mit meinem Python-Agenten in SAP Joule konnten Entwickler Pipelinefehler in unter 30 Sekunden statt in über fünf Minuten diagnostizieren.",
+        "status": "Aktuell",
+        "description": "Entwicklung von Cloud-Pipelines auf SAP BTP mit Java Spring Boot, S/4HANA-Verarbeitung, Redis-Caching und KI-Agenten im Joule-Chatbot.",
         "highlights": [
-          "Meine Spring-Boot-Pipeline auf SAP BTP wandelte pro Lauf rund 50.000 Finanzdatensätze und ETL-Protokolle aus vier Systemen in JSON um.",
-          "Bei 500.000 Zeilen sank die API-Antwortzeit durch Paginierung und Redis bei Cache-Treffern von über einer Minute auf rund 200 ms."
+          "Entwicklung und Deployment einer Datenextraktions-Pipeline auf SAP BTP mit Java Spring Boot zur Verarbeitung von 50.000 S/4HANA-Datensätzen in unter 10 Sekunden mit Redis-Caching.",
+          "Entwicklung eines KI-Agenten in Python nach dem A2A-Protokoll zur Datenabfrage aus dem Java-Backend und Anzeige von Zusammenfassungen im Joule-Chatbot.",
+          "Zusammenarbeit im Team zur kontinuierlichen Verbesserung der Codebasis und Dokumentation."
         ]
       }
     }
@@ -50,42 +51,40 @@
     "id": "iuem",
     "company": "IUEM",
     "fullCompany": "Institut Universitaire Européen de la Mer (IUEM)",
+    "status": "Completed",
+    "statusVariant": "emerald",
     "logo": "/logos/iuem.png",
-    "skills": [
-      "Python",
-      "Pandas",
-      "Panel",
-      "Bokeh"
-    ],
+    "highlight": false,
+    "skills": ["Python", "Panel", "Bokeh", "Pandas", "Données Maritimes"],
     "locales": {
       "en": {
-        "title": "Data & Visualization Engineering Intern",
-        "period": "Oct 2025 – Jan 2026",
+        "title": "Software Engineer Intern",
+        "period": "10/2025 - 01/2026",
         "location": "Brest, France",
-        "description": "I cut load times from about 30 seconds to under five for an oceanographic dashboard used by more than 20 researchers.",
+        "status": "Completed",
+        "description": "Developed interactive scientific visualization dashboards for maritime and oceanographic satellite data in Python, empowering marine research teams.",
         "highlights": [
-          "I built the Python dashboard around researchers’ feedback on how they explore temperature, currents, pH and salinity.",
-          "I combined sensor feeds in Pandas and precomputed aggregates before rendering the charts in Panel and Bokeh."
+          "Developed an oceanographic and maritime data visualization dashboard in Python (Panel), improving workflows for over 20 researchers and maritime operators."
         ]
       },
       "fr": {
-        "title": "Stagiaire en ingénierie et visualisation de données",
-        "period": "Oct. 2025 – janv. 2026",
+        "title": "Stagiaire développeur",
+        "period": "Oct. 2025 – Janv. 2026",
         "location": "Brest, France",
-        "description": "J’ai ramené le temps de chargement d’un tableau de bord océanographique utilisé par plus de 20 chercheurs d’environ 30 à moins de 5 secondes.",
+        "status": "Terminé",
+        "description": "Développement d'un tableau de bord interactif de visualisation de données maritimes et océanographiques en Python (Panel) pour les chercheurs.",
         "highlights": [
-          "J’ai conçu un tableau de bord Python pour plus de 20 chercheurs en océanographie afin de suivre la température, les courants, le pH et la salinité.",
-          "J’ai regroupé les flux de capteurs dans Pandas et précalculé les agrégats avant d’afficher les graphiques avec Panel et Bokeh."
+          "Développé un tableau de bord de visualisation de données maritimes en Python (Panel) améliorant l’usage pour plus de 20 chercheurs et opérateurs maritimes."
         ]
       },
       "de": {
-        "title": "Praktikum in Data Engineering und Visualisierung",
-        "period": "Okt. 2025 – Jan. 2026",
+        "title": "Software Engineer Intern",
+        "period": "10/2025 - 01/2026",
         "location": "Brest, Frankreich",
-        "description": "Für über 20 Meeresforscher verkürzte ich die Ladezeit eines Ozeanografie-Dashboards von rund 30 auf unter fünf Sekunden.",
+        "status": "Abgeschlossen",
+        "description": "Entwicklung interaktiver Dashboards zur Visualisierung meereskundlicher Daten in Python (Panel) für Forschungsteams.",
         "highlights": [
-          "Für über 20 Meeresforscher entwickelte ich ein Python-Dashboard für Temperatur, Strömungen, pH-Wert und Salzgehalt.",
-          "Ich führte Sensordaten in Pandas zusammen und berechnete die Aggregate vor der Darstellung in Panel und Bokeh."
+          "Entwicklung eines Dashboards zur Visualisierung von Meeresdaten in Python (Panel), das die Arbeit von über 20 Forschern und maritimen Betreibern verbessert."
         ]
       }
     }
@@ -94,43 +93,43 @@
     "id": "ciems",
     "company": "CIEMS",
     "fullCompany": "CIEMS",
+    "status": "Completed",
+    "statusVariant": "emerald",
     "logo": "/logos/ciems.png",
-    "skills": [
-      "Python",
-      "Django",
-      "PostgreSQL",
-      "Celery",
-      "Redis"
-    ],
+    "highlight": false,
+    "skills": ["Python", "Django", "Celery", "Redis", "Machine Learning"],
     "locales": {
       "en": {
-        "title": "Backend & ML Systems Intern",
-        "period": "Jun – Aug 2024",
+        "title": "Backend Developer Intern",
+        "period": "06/2024 - 08/2024",
         "location": "Remote",
-        "description": "I moved insurance recommendations out of the API request path. Serving precomputed predictions took under 200 ms, down from over two minutes.",
+        "status": "Completed",
+        "description": "Engineered corporate backend PoC with Django, integrating local machine learning capabilities and asynchronous task scheduling with Celery and Redis.",
         "highlights": [
-          "I built an insurance recommendation engine with Django and PostgreSQL, using collaborative filtering to match users with offers.",
-          "I benchmarked synchronous and background inference, then scheduled Celery workers with Redis to refresh the predictions periodically."
+          "Developed a corporate PoC using Django, integrating a local machine learning model with 40% accuracy.",
+          "Integrated Celery to execute and schedule asynchronous data processing tasks, ensuring loose architectural coupling."
         ]
       },
       "fr": {
-        "title": "Stagiaire backend et systèmes de machine learning",
-        "period": "Juin – août 2024",
+        "title": "Stagiaire développeur backend",
+        "period": "Juin 2024 – Août 2024",
         "location": "Télétravail",
-        "description": "En précalculant les recommandations d’assurance, j’ai ramené le temps de réponse de l’API de plus de deux minutes à moins de 200 ms.",
+        "status": "Terminé",
+        "description": "Conception d'un PoC entreprise avec Django, intégration d'un modèle de machine learning local et planification de tâches asynchrones avec Celery et Redis.",
         "highlights": [
-          "J’ai développé un moteur de recommandation d’offres d’assurance par filtrage collaboratif avec Django et PostgreSQL.",
-          "Après avoir comparé l’inférence synchrone et asynchrone, j’ai planifié la mise à jour des prédictions avec Celery et Redis."
+          "Développé un PoC pour une entreprise en utilisant Django, intégrant un modèle machine learning local avec une précision de 40 %.",
+          "Intégration de Celery pour exécuter et planifier des tâches de traitement de données de manière asynchrone, assurant le découplage."
         ]
       },
       "de": {
-        "title": "Praktikum in Backend- und ML-Systemen",
-        "period": "Juni – Aug. 2024",
+        "title": "Backend Developer Intern",
+        "period": "06/2024 - 08/2024",
         "location": "Remote",
-        "description": "Durch vorberechnete Versicherungsempfehlungen sank die Antwortzeit der API von über zwei Minuten auf unter 200 ms.",
+        "status": "Abgeschlossen",
+        "description": "Entwicklung eines Unternehmens-PoCs mit Django, lokalem Machine Learning und asynchroner Aufgabenverarbeitung mit Celery und Redis.",
         "highlights": [
-          "Mit Django und PostgreSQL entwickelte ich ein System, das per kollaborativer Filterung passende Versicherungen empfiehlt.",
-          "Nach Leistungstests mit synchroner und asynchroner Inferenz richtete ich regelmäßige Celery-Jobs mit Redis ein, um die Vorhersagen zu aktualisieren."
+          "Entwicklung eines Unternehmens-PoC mit Django und Integration eines lokalen Machine-Learning-Modells mit 40% Genauigkeit.",
+          "Integration von Celery zur asynchronen Ausführung und Planung von Datenverarbeitungsaufgaben zur Gewährleistung loser Kopplung."
         ]
       }
     }
