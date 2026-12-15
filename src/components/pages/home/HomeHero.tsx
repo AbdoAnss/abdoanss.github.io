@@ -1,4 +1,4 @@
-import { FiGithub, FiLinkedin, FiMail, FiMapPin } from 'react-icons/fi'
+import { FiBookOpen, FiGithub, FiLinkedin, FiMail, FiMapPin } from 'react-icons/fi'
 import { buttonVariants } from '@/components/ui/Button'
 import links from '@/data/links.json'
 import { getDictionary, type Locale } from '@/lib/i18n'
@@ -48,6 +48,13 @@ export function HomeHero({ locale = 'en' }: { locale?: Locale }) {
               <span className="hidden sm:inline">{label}</span>
             </a>
           ))}
+          <a
+            href="/algorithm-handbook/index.html"
+            className="inline-flex items-center gap-2 px-2 text-sm font-medium hover:text-primary"
+          >
+            <FiBookOpen />
+            Algorithm Handbook
+          </a>
         </div>
       </div>
       <DataStack />

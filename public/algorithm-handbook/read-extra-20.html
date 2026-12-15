@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Final Cheat Sheet: problem signal to technique · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><nav class="primary-nav" aria-label="Handbook navigation"><a href="index.html">Home</a><a href="read.html" aria-current="location">Read the handbook</a><a href="courses.html">Study tracks</a><a href="practice.html">Practice</a></nav><details class="chapter-menu"><summary>Chapters</summary><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><ul><li><a href="read-extra-1.html">How to use this handbook</a></li></ul></div><div class="part-nav"><ul><li><a href="read-0.html">Foundations</a></li></ul></div><div class="part-nav"><ul><li><a href="read-1.html">Two Pointers</a></li></ul></div><div class="part-nav"><ul><li><a href="read-2.html">Sliding Window · When to use it</a></li><li><a href="read-2-2.html">Sliding Window · Variant 2: Longest valid window</a></li></ul></div><div class="part-nav"><ul><li><a href="read-3.html">Prefix Sum and Difference Array</a></li></ul></div><div class="part-nav"><ul><li><a href="read-4.html">Binary Search</a></li></ul></div><div class="part-nav"><ul><li><a href="read-5.html">Linked Lists</a></li></ul></div><div class="part-nav"><ul><li><a href="read-6.html">Stacks and Queues · When to use it</a></li><li><a href="read-6-2.html">Stacks and Queues · The monotonic deque: sliding window maximum</a></li></ul></div><div class="part-nav"><ul><li><a href="read-7.html">Hashing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-8.html">Heaps and Priority Queues · When to use it</a></li><li><a href="read-8-2.html">Heaps and Priority Queues · Pattern 6: Dijkstra preview</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-11.html">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><ul><li><a href="read-9.html">Trees · When to use it</a></li><li><a href="read-9-2.html">Trees · Level-order (BFS)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-10.html">Backtracking · When to use it</a></li><li><a href="read-10-2.html">Backtracking · Pattern 5: Constraint problems (N-Queens)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-11.html">Graphs · When to use it</a></li><li><a href="read-11-2.html">Graphs · Pattern 4: Topological sort</a></li><li><a href="read-11-3.html">Graphs · Pattern 8: Bipartite check (two-coloring)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-12.html">Dynamic Programming · When to use it</a></li><li><a href="read-12-2.html">Dynamic Programming · 2D DP on grids</a></li><li><a href="read-12-3.html">Dynamic Programming · Tree DP</a></li></ul></div><div class="part-nav"><ul><li><a href="read-13.html">Greedy Algorithms</a></li></ul></div><div class="part-nav"><ul><li><a href="read-14.html">Tries (Prefix Trees)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-15.html">Bit Manipulation</a></li></ul></div><div class="part-nav"><ul><li><a href="read-16.html">A few more tools worth knowing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-20.html" aria-current="page">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></details></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>The Final Cheat Sheet: problem signal to technique</h1><p>Handbook reference</p>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><h3 id="section-1">By input shape</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Input / keyword</th>
+<th>First thing to try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sorted array, find pair/target</td>
+<td>two pointers or binary search</td>
+</tr>
+<tr>
+<td>Contiguous subarray/substring, longest/shortest/fixed length</td>
+<td>sliding window</td>
+</tr>
+<tr>
+<td>Subarray sum with negatives, or many range sums</td>
+<td>prefix sum (+ hash map)</td>
+</tr>
+<tr>
+<td>Many range updates, one read</td>
+<td>difference array</td>
+</tr>
+<tr>
+<td>Next greater/smaller element</td>
+<td>monotonic stack</td>
+</tr>
+<tr>
+<td>Window max/min</td>
+<td>monotonic deque</td>
+</tr>
+<tr>
+<td>Top k, running median, merge k</td>
+<td>heap</td>
+</tr>
+<tr>
+<td>"Have I seen this", pair finder, grouping</td>
+<td>hash map / set</td>
+</tr>
+<tr>
+<td>Linked list: middle, cycle, k-th from end</td>
+<td>fast/slow pointers</td>
+</tr>
+<tr>
+<td>Reverse, reorder, merge lists</td>
+<td>dummy head + pointer rewiring</td>
+</tr>
+<tr>
+<td>Prefix queries over many strings</td>
+<td>trie</td>
+</tr>
+<tr>
+<td>Tree</td>
+<td>recursion: traverse vs decompose; BFS for levels</td>
+</tr>
+<tr>
+<td>Grid / connectivity / flood</td>
+<td>DFS or BFS, union-find if dynamic</td>
+</tr>
+<tr>
+<td>Fewest steps, unweighted</td>
+<td>BFS (multi-source if many starts)</td>
+</tr>
+<tr>
+<td>Weighted shortest path</td>
+<td>Dijkstra (no negatives), Bellman-Ford (negatives / step limit)</td>
+</tr>
+<tr>
+<td>Dependencies / ordering</td>
+<td>topological sort</td>
+</tr>
+<tr>
+<td>Connect everything cheaply</td>
+<td>MST (Kruskal / Prim)</td>
+</tr>
+<tr>
+<td>Enumerate all arrangements / subsets</td>
+<td>backtracking</td>
+</tr>
+<tr>
+<td>Count/min/max with overlapping subproblems</td>
+<td>dynamic programming</td>
+</tr>
+<tr>
+<td>Minimum/maximum with a provable local rule</td>
+<td>greedy (sort + sweep)</td>
+</tr>
+<tr>
+<td>Search space has a monotonic yes/no check</td>
+<td>binary search on the answer</td>
+</tr>
+<tr>
+<td>Pairs cancel, parity, subsets of tiny sets</td>
+<td>bit manipulation</td>
+</tr>
+<tr>
+<td>Point updates + range queries</td>
+<td>Fenwick / segment tree</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2">By constraint size</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>n</th>
+<th>Think</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&lt;= 10</td>
+<td>permutations, brute-force backtracking</td>
+</tr>
+<tr>
+<td>&lt;= 20</td>
+<td>subsets, bitmask DP</td>
+</tr>
+<tr>
+<td>&lt;= 500</td>
+<td>O(n^3): Floyd-Warshall, interval DP</td>
+</tr>
+<tr>
+<td>&lt;= 5,000</td>
+<td>O(n^2): 2D DP</td>
+</tr>
+<tr>
+<td>&lt;= 10^5</td>
+<td>O(n log n): sort, heap, binary search, segment tree</td>
+</tr>
+<tr>
+<td>&lt;= 10^6</td>
+<td>O(n): hash, window, two pointers, prefix sum</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-3">The universal playbook</h3>
+<ol>
+<li><strong>Understand:</strong> restate it, work small examples, note constraints.</li>
+<li><strong>Brute force:</strong> state it and its complexity.</li>
+<li><strong>Find the waste:</strong> repeated work, redundant scanning, unexplored pruning.</li>
+<li><strong>Match a pattern:</strong> use the tables above.</li>
+<li><strong>Code the template</strong>, then adapt the pieces (state, condition, transition).</li>
+<li><strong>Test:</strong> empty input, single element, duplicates, negatives, maximum size.</li>
+<li><strong>Trace</strong> one example by hand before submitting.</li>
+</ol>
+<h3 id="section-4">Recognising the same idea in different clothes</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Core idea</th>
+<th>Where it shows up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Update incrementally instead of recomputing"</td>
+<td>sliding window, prefix sum, rolling hash, difference array</td>
+</tr>
+<tr>
+<td>"Discard what can never be the answer"</td>
+<td>two pointers, monotonic stack/deque, heap eviction, greedy</td>
+</tr>
+<tr>
+<td>"Remember what you have computed"</td>
+<td>hash map, memoization, DP, DSU path compression</td>
+</tr>
+<tr>
+<td>"Halve the search space"</td>
+<td>binary search, segment tree, divide and conquer</td>
+</tr>
+<tr>
+<td>"Make a choice, recurse, undo"</td>
+<td>backtracking, DFS, tree traversal</td>
+</tr>
+<tr>
+<td>"Process in the right order"</td>
+<td>topological sort, sorting before greedy, DP fill order</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5">A suggested study order</h3>
+<ol>
+<li>Arrays, hashing, two pointers, sliding window, binary search</li>
+<li>Stack, queue, linked list</li>
+<li>Trees, heaps, tries</li>
+<li>Backtracking, graphs</li>
+<li>1D then 2D dynamic programming, then greedy and intervals</li>
+<li>Bit manipulation and the advanced tools in Chapter 16</li>
+</ol>
+<p>Solve 3 to 5 problems per pattern, rewriting the template <strong>from memory</strong> each time. The goal is not to memorise solutions but to make the skeleton automatic, so your attention goes to what is unique about the problem.</p>
+<hr/>
+<p><em>End of the handbook. Parts 1 to 4 together cover: two pointers, sliding window, prefix sums, binary search, linked lists, stacks and queues, hashing, heaps, trees, backtracking, graphs, dynamic programming, greedy, tries, bit manipulation, and a set of advanced tools.</em></p><nav class="reading-next" aria-label="Continue reading"><a rel="prev" href="read-16.html">← A few more tools worth knowing</a></nav>
+</main></div>
+<script type="application/json" id="visual-data">{}</script><script src="diagrams.js"></script></body></html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><nav class="primary-nav" aria-label="Handbook navigation"><a href="index.html">Home</a><a href="read.html" aria-current="location">Read the handbook</a><a href="courses.html">Study tracks</a><a href="practice.html">Practice</a></nav><details class="chapter-menu"><summary>Chapters</summary><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><ul><li><a href="read-extra-1.html">How to use this handbook</a></li></ul></div><div class="part-nav"><ul><li><a href="read-0.html">Foundations</a></li></ul></div><div class="part-nav"><ul><li><a href="read-1.html">Two Pointers</a></li></ul></div><div class="part-nav"><ul><li><a href="read-2.html">Sliding Window · When to use it</a></li><li><a href="read-2-2.html">Sliding Window · Variant 2: Longest valid window</a></li></ul></div><div class="part-nav"><ul><li><a href="read-3.html">Prefix Sum and Difference Array</a></li></ul></div><div class="part-nav"><ul><li><a href="read-4.html">Binary Search</a></li></ul></div><div class="part-nav"><ul><li><a href="read-5.html">Linked Lists</a></li></ul></div><div class="part-nav"><ul><li><a href="read-6.html">Stacks and Queues · When to use it</a></li><li><a href="read-6-2.html">Stacks and Queues · The monotonic deque: sliding window maximum</a></li></ul></div><div class="part-nav"><ul><li><a href="read-7.html">Hashing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-8.html">Heaps and Priority Queues · When to use it</a></li><li><a href="read-8-2.html">Heaps and Priority Queues · Pattern 6: Dijkstra preview</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-11.html">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><ul><li><a href="read-9.html" aria-current="page">Trees · When to use it</a></li><li><a href="read-9-2.html">Trees · Level-order (BFS)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-10.html">Backtracking · When to use it</a></li><li><a href="read-10-2.html">Backtracking · Pattern 5: Constraint problems (N-Queens)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-11.html">Graphs · When to use it</a></li><li><a href="read-11-2.html">Graphs · Pattern 4: Topological sort</a></li><li><a href="read-11-3.html">Graphs · Pattern 8: Bipartite check (two-coloring)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-12.html">Dynamic Programming · When to use it</a></li><li><a href="read-12-2.html">Dynamic Programming · 2D DP on grids</a></li><li><a href="read-12-3.html">Dynamic Programming · Tree DP</a></li></ul></div><div class="part-nav"><ul><li><a href="read-13.html">Greedy Algorithms</a></li></ul></div><div class="part-nav"><ul><li><a href="read-14.html">Tries (Prefix Trees)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-15.html">Bit Manipulation</a></li></ul></div><div class="part-nav"><ul><li><a href="read-16.html">A few more tools worth knowing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-20.html">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></details></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Trees</h1><p>Chapter 9 · 1 of 2</p>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p class="mode-link"><a href="lesson-9.html">Open the guided lesson</a></p><figure class="sketch" data-diagram="9"><figcaption><span>Worked sketch</span><h3 id="section-1">Tree height · postorder</h3><p>Work upward from children. Here height counts nodes.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Tree height · postorder. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>     A
+    / \
+   B   C
+      /
+     D</pre><p data-frame="">Start at A and descend until reaching leaves.</p></li><li><strong>Step 2</strong><pre>B=1   D=1   C=2   A=3</pre><p data-frame="">Each node returns 1 + max(left height, right height). Empty child height is 0.</p></li></ol></details></figure>
+<h3 id="section-2">When to use it</h3>
+<ul>
+<li>The input is a binary tree, BST, or N-ary tree</li>
+<li>Hierarchical data, parent/child structure</li>
+<li>Any recursion where a problem splits into independent subproblems</li>
+</ul>
+<h3 id="section-3">Core idea</h3>
+<p>Almost every tree problem is solved by one question: <strong>what does each node need to know from its children, and what does it pass up (or down)?</strong> Trees are recursive by definition, so the code is usually a few lines once you pick the right answer for the question.</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">TreeNode</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">val</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">val</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">val</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span>
+</code></pre>
+<h3 id="section-4">The two ways of thinking</h3>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Style</th>
+<th>Idea</th>
+<th>Typical uses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Traversal</strong></td>
+<td>Walk the tree once, updating outside variables</td>
+<td>collect nodes, track a path, global max</td>
+</tr>
+<tr>
+<td><strong>Decompose</strong></td>
+<td>Define what the function <strong>returns</strong> for a subtree and combine children's answers</td>
+<td>height, diameter, count, validate, build</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pick one before coding. Mixing them is a common source of bugs.</p>
+<h3 id="section-5">Traversal orders</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">traverse</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">root</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="c1"># PRE-ORDER position: before children  (top-down, pass info down)</span>
+    <span class="n">traverse</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="p">)</span>
+    <span class="c1"># IN-ORDER position: between children  (BST gives sorted order)</span>
+    <span class="n">traverse</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+    <span class="c1"># POST-ORDER position: after children  (bottom-up, combine child results)</span>
+</code></pre>
+<p>Where you put the logic decides the behaviour:</p>
+<ul>
+<li><strong>Pre-order:</strong> you know the path from the root. Pass state down as arguments.</li>
+<li><strong>In-order:</strong> on a BST, values come out sorted.</li>
+<li><strong>Post-order:</strong> you have both children's results. Needed for height, size, and anything that depends on the whole subtree.</li>
+</ul>
+<p><strong>Iterative in-order</strong> (stack, useful when recursion depth is a concern):</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">inorder</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="n">st</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="n">root</span>
+    <span class="k">while</span> <span class="n">cur</span> <span class="ow">or</span> <span class="n">st</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">cur</span><span class="p">:</span>
+            <span class="n">st</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+            <span class="n">cur</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">left</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">val</span><span class="p">)</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">right</span>
+    <span class="k">return</span> <span class="n">res</span>
+</code></pre>
+<h3 id="section-6">Decompose pattern: return a value per subtree</h3>
+<p><strong>Height / max depth:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">max_depth</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">root</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">max_depth</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="p">),</span> <span class="n">max_depth</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="p">))</span>
+</code></pre>
+<p><strong>Diameter</strong> (the longest path may bend at any node): compute heights bottom-up, and update a global with <code>left + right</code> at each node.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">diameter</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">def</span> <span class="nf">height</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">best</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span>
+        <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">height</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">),</span> <span class="n">height</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">l</span> <span class="o">+</span> <span class="n">r</span><span class="p">)</span>           <span class="c1"># path bending at this node</span>
+        <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span>              <span class="c1"># path that can extend upward: one side only</span>
+    <span class="n">height</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre>
+<p>The key distinction: <strong>what you return</strong> (a path that can continue to the parent) differs from <strong>what you record</strong> (the best path through this node). The same split solves Binary Tree Maximum Path Sum and Longest Univalue Path.</p>
+<p><strong>Balanced tree check:</strong> return height, using <code>-1</code> as a signal for "unbalanced" so the check is O(n).</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">is_balanced</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">h</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span>
+        <span class="n">l</span> <span class="o">=</span> <span class="n">h</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">l</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span> <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">h</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">l</span> <span class="o">-</span> <span class="n">r</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span> <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">h</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span>
+</code></pre>
+<p><strong>Lowest common ancestor:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">lca</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">root</span> <span class="ow">or</span> <span class="n">root</span> <span class="ow">is</span> <span class="n">p</span> <span class="ow">or</span> <span class="n">root</span> <span class="ow">is</span> <span class="n">q</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">root</span>
+    <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">lca</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">),</span> <span class="n">lca</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">l</span> <span class="ow">and</span> <span class="n">r</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">root</span>                       <span class="c1"># p and q are in different subtrees</span>
+    <span class="k">return</span> <span class="n">l</span> <span class="ow">or</span> <span class="n">r</span>
+</code></pre>
+<p>For a BST, use order: if both values are smaller go left, if both larger go right, otherwise the current node is the LCA.</p>
+<h3 id="section-7">Top-down pattern: pass information down</h3>
+<p><strong>Path sum, validate BST (carry bounds), good nodes (carry max so far):</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">is_valid_bst</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">ok</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">lo</span> <span class="o">&lt;</span> <span class="n">node</span><span class="o">.</span><span class="n">val</span> <span class="o">&lt;</span> <span class="n">hi</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="n">ok</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">val</span><span class="p">)</span> <span class="ow">and</span> <span class="n">ok</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">val</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ok</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">))</span>
+</code></pre>
+<p>A common mistake is comparing a node only with its parent. The bounds must come from <strong>all</strong> ancestors, which is why they are passed down.</p>
+<nav class="reading-next" aria-label="Continue reading"><a rel="prev" href="read-extra-11.html">← Quick reference: choosing a structure</a><a rel="next" href="read-9-2.html">Trees · Level-order (BFS) →</a></nav>
+</main></div>
+<script type="application/json" id="visual-data">{"9": {"nodes": [["A", 260, 30], ["B", 144, 78], ["C", 361, 78], ["D", 310, 125]], "edges": [["A", "B"], ["A", "C"], ["C", "D"]], "states": [[["A"]], [["B", "D", "C", "A"]]], "notes": [{}, {"A": "3", "B": "1", "C": "2", "D": "1"}]}}</script><script src="diagrams.js"></script></body></html>

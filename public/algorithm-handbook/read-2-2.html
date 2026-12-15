@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variant 2: Longest valid window · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><nav class="primary-nav" aria-label="Handbook navigation"><a href="index.html">Home</a><a href="read.html" aria-current="location">Read the handbook</a><a href="courses.html">Study tracks</a><a href="practice.html">Practice</a></nav><details class="chapter-menu"><summary>Chapters</summary><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><ul><li><a href="read-extra-1.html">How to use this handbook</a></li></ul></div><div class="part-nav"><ul><li><a href="read-0.html">Foundations</a></li></ul></div><div class="part-nav"><ul><li><a href="read-1.html">Two Pointers</a></li></ul></div><div class="part-nav"><ul><li><a href="read-2.html">Sliding Window · When to use it</a></li><li><a href="read-2-2.html" aria-current="page">Sliding Window · Variant 2: Longest valid window</a></li></ul></div><div class="part-nav"><ul><li><a href="read-3.html">Prefix Sum and Difference Array</a></li></ul></div><div class="part-nav"><ul><li><a href="read-4.html">Binary Search</a></li></ul></div><div class="part-nav"><ul><li><a href="read-5.html">Linked Lists</a></li></ul></div><div class="part-nav"><ul><li><a href="read-6.html">Stacks and Queues · When to use it</a></li><li><a href="read-6-2.html">Stacks and Queues · The monotonic deque: sliding window maximum</a></li></ul></div><div class="part-nav"><ul><li><a href="read-7.html">Hashing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-8.html">Heaps and Priority Queues · When to use it</a></li><li><a href="read-8-2.html">Heaps and Priority Queues · Pattern 6: Dijkstra preview</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-11.html">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><ul><li><a href="read-9.html">Trees · When to use it</a></li><li><a href="read-9-2.html">Trees · Level-order (BFS)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-10.html">Backtracking · When to use it</a></li><li><a href="read-10-2.html">Backtracking · Pattern 5: Constraint problems (N-Queens)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-11.html">Graphs · When to use it</a></li><li><a href="read-11-2.html">Graphs · Pattern 4: Topological sort</a></li><li><a href="read-11-3.html">Graphs · Pattern 8: Bipartite check (two-coloring)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-12.html">Dynamic Programming · When to use it</a></li><li><a href="read-12-2.html">Dynamic Programming · 2D DP on grids</a></li><li><a href="read-12-3.html">Dynamic Programming · Tree DP</a></li></ul></div><div class="part-nav"><ul><li><a href="read-13.html">Greedy Algorithms</a></li></ul></div><div class="part-nav"><ul><li><a href="read-14.html">Tries (Prefix Trees)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-15.html">Bit Manipulation</a></li></ul></div><div class="part-nav"><ul><li><a href="read-16.html">A few more tools worth knowing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-20.html">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></details></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Variant 2: Longest valid window</h1><p>Chapter 2 · 2 of 2</p>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p class="mode-link"><a href="lesson-2.html">Open the guided lesson</a></p><h3 id="section-1">Variant 2: Longest valid window</h3>
+<p>The window may be invalid temporarily. Shrink <strong>while invalid</strong>, then record, because after repair the window is the largest valid one ending at <code>right</code>.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_no_repeat</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{}</span>                          <span class="c1"># char -&gt; count in window</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">ans</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="n">seen</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">seen</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">seen</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>             <span class="c1"># invalid: duplicate present</span>
+            <span class="n">seen</span><span class="p">[</span><span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">ans</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>   <span class="c1"># record AFTER shrinking</span>
+    <span class="k">return</span> <span class="n">ans</span>
+</code></pre>
+<p><strong>At most k distinct characters:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">longest_k_distinct</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">cnt</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">ans</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="n">cnt</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">cnt</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">cnt</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">k</span><span class="p">:</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="n">cnt</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">cnt</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">del</span> <span class="n">cnt</span><span class="p">[</span><span class="n">d</span><span class="p">]</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">ans</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ans</span>
+</code></pre>
+<p>Examples: Longest Substring Without Repeating Characters, Longest Substring with At Most K Distinct, Longest Repeating Character Replacement, Max Consecutive Ones III, Fruit Into Baskets.</p>
+<h3 id="section-2">Variant 3: Shortest valid window</h3>
+<p>The window becomes valid as you expand. Shrink <strong>while valid</strong>, recording each time, since each shrink tries for something smaller.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">min_subarray_len</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>       <span class="c1"># positive numbers only</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">ans</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">x</span>
+        <span class="k">while</span> <span class="n">total</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">:</span>         <span class="c1"># valid</span>
+            <span class="n">ans</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>   <span class="c1"># record INSIDE the loop</span>
+            <span class="n">total</span> <span class="o">-=</span> <span class="n">a</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">ans</span> <span class="o">==</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span> <span class="k">else</span> <span class="n">ans</span>
+</code></pre>
+<p><strong>Minimum Window Substring</strong> (the canonical hard instance, with <code>valid</code> as a matches counter):</p>
+<pre><code class="language-python"><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span> <span class="nf">min_window</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="n">need</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="mi">0</span>                          <span class="c1"># distinct chars of t fully satisfied</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">length</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">right</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+            <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">c</span><span class="p">]:</span>
+                <span class="n">valid</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">valid</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">need</span><span class="p">):</span>      <span class="c1"># window covers t</span>
+            <span class="k">if</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">length</span><span class="p">:</span>
+                <span class="n">start</span><span class="p">,</span> <span class="n">length</span> <span class="o">=</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">left</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">left</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">need</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">==</span> <span class="n">need</span><span class="p">[</span><span class="n">d</span><span class="p">]:</span>
+                    <span class="n">valid</span> <span class="o">-=</span> <span class="mi">1</span>
+                <span class="n">window</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">length</span> <span class="o">==</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span> <span class="k">else</span> <span class="n">s</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">length</span><span class="p">]</span>
+</code></pre>
+<h3 id="section-3">The "at most k" trick for counting</h3>
+<p>To count subarrays with <strong>exactly</strong> k of something, compute <code>atMost(k) - atMost(k - 1)</code>. <code>atMost</code> is a longest-style window that adds <code>right - left + 1</code> to the answer at each step (every subarray ending at <code>right</code> and starting in <code>[left, right]</code> is valid).</p>
+<h3 id="section-4">When sliding window does NOT work</h3>
+<ol>
+<li><strong>Negative numbers in sum problems.</strong> A bigger window no longer means a bigger sum, so shrinking is not justified. Use prefix sums plus a hash map (Chapter 3).</li>
+<li><strong>No monotonicity.</strong> If adding an element can flip the window between valid and invalid unpredictably, the shrink logic is unsound.</li>
+<li><strong>Non-contiguous selection</strong> (subsequences). Use DP instead.</li>
+<li><strong>Need window max/min.</strong> Combine with a monotonic deque (stack and queue chapter).</li>
+</ol>
+<h3 id="section-5">Pitfalls</h3>
+<ul>
+<li>Recording the answer in the wrong place (see the table above).</li>
+<li>Forgetting to delete zero-count keys when you compare dicts or use <code>len(dict)</code> as the distinct count.</li>
+<li>Off-by-one on window length: with inclusive indices it is <code>right - left + 1</code>.</li>
+</ul>
+<h3 id="section-6">Practice</h3>
+<p>Maximum Average Subarray I, Permutation in String, Find All Anagrams, Longest Substring Without Repeating Characters, Longest Repeating Character Replacement, Minimum Size Subarray Sum, Minimum Window Substring, Subarrays with K Different Integers.</p>
+<hr/>
+<nav class="reading-next" aria-label="Continue reading"><a rel="prev" href="read-2.html">← Sliding Window · When to use it</a><a rel="next" href="read-3.html">Prefix Sum and Difference Array →</a></nav>
+</main></div>
+<script type="application/json" id="visual-data">{}</script><script src="diagrams.js"></script></body></html>

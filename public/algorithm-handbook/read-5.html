@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked Lists · Algorithm Patterns Handbook</title><script>
+(() => {
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem('handbook-theme'); } catch {}
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  const choice = [fromUrl, saved].find(value => ['system','light','dark'].includes(value)) || 'system';
+  root.dataset.themeChoice = choice;
+  root.dataset.theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+})();
+</script><link rel="stylesheet" href="paper.css"></head><body>
+<a class="skip" href="#handbook">Skip to handbook</a><div class="layout">
+<aside id="contents"><nav class="primary-nav" aria-label="Handbook navigation"><a href="index.html">Home</a><a href="read.html" aria-current="location">Read the handbook</a><a href="courses.html">Study tracks</a><a href="practice.html">Practice</a></nav><details class="chapter-menu"><summary>Chapters</summary><div class="search"><label for="chapter-search">Find a chapter</label>
+<input id="chapter-search" type="search" placeholder="Try binary search" aria-controls="chapter-links"><p id="search-status" role="status"></p></div>
+<nav id="chapter-links" aria-label="Chapters"><div class="part-nav"><ul><li><a href="read-extra-1.html">How to use this handbook</a></li></ul></div><div class="part-nav"><ul><li><a href="read-0.html">Foundations</a></li></ul></div><div class="part-nav"><ul><li><a href="read-1.html">Two Pointers</a></li></ul></div><div class="part-nav"><ul><li><a href="read-2.html">Sliding Window · When to use it</a></li><li><a href="read-2-2.html">Sliding Window · Variant 2: Longest valid window</a></li></ul></div><div class="part-nav"><ul><li><a href="read-3.html">Prefix Sum and Difference Array</a></li></ul></div><div class="part-nav"><ul><li><a href="read-4.html">Binary Search</a></li></ul></div><div class="part-nav"><ul><li><a href="read-5.html" aria-current="page">Linked Lists</a></li></ul></div><div class="part-nav"><ul><li><a href="read-6.html">Stacks and Queues · When to use it</a></li><li><a href="read-6-2.html">Stacks and Queues · The monotonic deque: sliding window maximum</a></li></ul></div><div class="part-nav"><ul><li><a href="read-7.html">Hashing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-8.html">Heaps and Priority Queues · When to use it</a></li><li><a href="read-8-2.html">Heaps and Priority Queues · Pattern 6: Dijkstra preview</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-11.html">Quick reference: choosing a structure</a></li></ul></div><div class="part-nav"><ul><li><a href="read-9.html">Trees · When to use it</a></li><li><a href="read-9-2.html">Trees · Level-order (BFS)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-10.html">Backtracking · When to use it</a></li><li><a href="read-10-2.html">Backtracking · Pattern 5: Constraint problems (N-Queens)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-11.html">Graphs · When to use it</a></li><li><a href="read-11-2.html">Graphs · Pattern 4: Topological sort</a></li><li><a href="read-11-3.html">Graphs · Pattern 8: Bipartite check (two-coloring)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-12.html">Dynamic Programming · When to use it</a></li><li><a href="read-12-2.html">Dynamic Programming · 2D DP on grids</a></li><li><a href="read-12-3.html">Dynamic Programming · Tree DP</a></li></ul></div><div class="part-nav"><ul><li><a href="read-13.html">Greedy Algorithms</a></li></ul></div><div class="part-nav"><ul><li><a href="read-14.html">Tries (Prefix Trees)</a></li></ul></div><div class="part-nav"><ul><li><a href="read-15.html">Bit Manipulation</a></li></ul></div><div class="part-nav"><ul><li><a href="read-16.html">A few more tools worth knowing</a></li></ul></div><div class="part-nav"><ul><li><a href="read-extra-20.html">The Final Cheat Sheet: problem signal to technique</a></li></ul></div></nav></details></aside>
+<main id="handbook"><header class="hero"><small>Algorithm Patterns Handbook</small><h1>Linked Lists</h1><p>Chapter 5 · 1 of 1</p>
+<label class="theme-picker" for="theme-choice">Appearance <select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><p class="mode-link"><a href="lesson-5.html">Open the guided lesson</a></p><figure class="sketch" data-diagram="5"><figcaption><span>Worked sketch</span><h3 id="section-1">Reverse a linked list</h3><p>Save the next node before reversing the current link.</p></figcaption>
+<div class="diagram" hidden="">
+<canvas aria-label="Reverse a linked list. The current step is explained below." role="img"></canvas>
+<div class="diagram-controls"><button data-prev="" type="button">Previous</button><output></output><button data-next="" type="button">Next</button></div>
+<p data-caption="" role="status"></p></div>
+<details><summary>Read all steps</summary><ol><li><strong>Step 1</strong><pre>prev = ∅    cur = A → B → C → ∅</pre><p data-frame="">Save B before changing A.next.</p></li><li><strong>Step 2</strong><pre>∅ ← A      cur = B → C → ∅</pre><p data-frame="">Set A.next to null. Advance prev to A and cur to B.</p></li><li><strong>Step 3</strong><pre>∅ ← A ← B ← C</pre><p data-frame="">Repeat for B and C. The final prev, C, is the new head.</p></li></ol></details></figure>
+<h3 id="section-2">When to use it</h3>
+<ul>
+<li>The input is a singly or doubly linked list</li>
+<li>You must rearrange nodes in O(1) extra space</li>
+<li>Cycle, middle, intersection, or k-th-from-end questions</li>
+</ul>
+<h3 id="section-3">Core idea</h3>
+<p>A linked list gives you one thing arrays do not: <strong>cheap re-wiring</strong>. You can splice, reverse, or merge by changing <code>next</code> pointers, with no shifting. It takes away random access, so most tricks are about getting positional information (middle, k-th from end) using pointer speed differences instead of indices.</p>
+<pre><code class="language-python"><span class="k">class</span> <span class="nc">ListNode</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">val</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">next</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">val</span> <span class="o">=</span> <span class="n">val</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="nb">next</span>
+</code></pre>
+<h3 id="section-4">Trick 1: The dummy head</h3>
+<p>Create a fake node before the real head so that inserting or deleting the first node is no longer a special case.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">remove_elements</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">val</span><span class="p">):</span>
+    <span class="n">dummy</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">head</span><span class="p">)</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">dummy</span>
+    <span class="k">while</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">val</span> <span class="o">==</span> <span class="n">val</span><span class="p">:</span>
+            <span class="n">cur</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>      <span class="c1"># unlink</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">cur</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span>
+    <span class="k">return</span> <span class="n">dummy</span><span class="o">.</span><span class="n">next</span>
+</code></pre>
+<p>Use a dummy whenever the head might change: merge, remove, partition, insert.</p>
+<h3 id="section-5">Trick 2: Reverse a list (the most reused routine)</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">reverse</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">prev</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">cur</span><span class="p">:</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span>        <span class="c1"># save</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">prev</span>       <span class="c1"># flip</span>
+        <span class="n">prev</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">cur</span><span class="p">,</span> <span class="n">nxt</span>  <span class="c1"># advance</span>
+    <span class="k">return</span> <span class="n">prev</span>
+</code></pre>
+<p>Invariant: everything before <code>cur</code> is already reversed and hanging off <code>prev</code>.</p>
+<p><strong>Reverse a sub-range <code>[left, right]</code>:</strong></p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">reverse_between</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="n">dummy</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">head</span><span class="p">)</span>
+    <span class="n">pre</span> <span class="o">=</span> <span class="n">dummy</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">left</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">pre</span> <span class="o">=</span> <span class="n">pre</span><span class="o">.</span><span class="n">next</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">pre</span><span class="o">.</span><span class="n">next</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">right</span> <span class="o">-</span> <span class="n">left</span><span class="p">):</span>          <span class="c1"># pull next node to the front, repeatedly</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">nxt</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">nxt</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">pre</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">pre</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">nxt</span>
+    <span class="k">return</span> <span class="n">dummy</span><span class="o">.</span><span class="n">next</span>
+</code></pre>
+<p><strong>Reverse in groups of k</strong> builds on this: reverse each block of k, reconnect, and leave a short final block untouched.</p>
+<h3 id="section-6">Trick 3: Fast and slow pointers</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">middle</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">fast</span> <span class="o">=</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+    <span class="k">return</span> <span class="n">slow</span>                            <span class="c1"># second middle if even length</span>
+
+<span class="k">def</span> <span class="nf">has_cycle</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+        <span class="k">if</span> <span class="n">slow</span> <span class="ow">is</span> <span class="n">fast</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre>
+<p><strong>Finding the cycle entrance (Floyd).</strong> After <code>slow</code> and <code>fast</code> meet, reset one pointer to <code>head</code>. Move both one step at a time; they meet at the entrance. Reason: if the head-to-entrance distance is <code>a</code>, and the meeting point is <code>b</code> steps into the cycle of length <code>c</code>, then <code>2(a + b) = a + b + k*c</code>, which gives <code>a = k*c - b</code>. Walking <code>a</code> steps from the head and from the meeting point both land on the entrance.</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">cycle_start</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+        <span class="k">if</span> <span class="n">slow</span> <span class="ow">is</span> <span class="n">fast</span><span class="p">:</span>
+            <span class="n">slow</span> <span class="o">=</span> <span class="n">head</span>
+            <span class="k">while</span> <span class="n">slow</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">fast</span><span class="p">:</span>
+                <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span>
+            <span class="k">return</span> <span class="n">slow</span>
+    <span class="k">return</span> <span class="kc">None</span>
+</code></pre>
+<p><strong>k-th from the end:</strong> move <code>fast</code> k steps ahead, then move both until <code>fast</code> falls off the end.</p>
+<h3 id="section-7">Trick 4: Merge two sorted lists</h3>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">merge</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">dummy</span> <span class="o">=</span> <span class="n">tail</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">()</span>
+    <span class="k">while</span> <span class="n">a</span> <span class="ow">and</span> <span class="n">b</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">val</span> <span class="o">&lt;=</span> <span class="n">b</span><span class="o">.</span><span class="n">val</span><span class="p">:</span>
+            <span class="n">tail</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">next</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tail</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">tail</span> <span class="o">=</span> <span class="n">tail</span><span class="o">.</span><span class="n">next</span>
+    <span class="n">tail</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">a</span> <span class="ow">or</span> <span class="n">b</span>
+    <span class="k">return</span> <span class="n">dummy</span><span class="o">.</span><span class="n">next</span>
+</code></pre>
+<p>Merging k lists: use a heap (Chapter 8) or divide and conquer (merge pairs repeatedly), O(N log k).</p>
+<h3 id="section-8">Trick 5: Intersection of two lists</h3>
+<p>Walk pointer <code>p</code> over A then B, pointer <code>q</code> over B then A. Both travel <code>lenA + lenB</code>, so they align at the intersection (or both reach <code>None</code> together).</p>
+<pre><code class="language-python"><span class="k">def</span> <span class="nf">intersection</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span>
+    <span class="k">while</span> <span class="n">p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">q</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">next</span> <span class="k">if</span> <span class="n">p</span> <span class="k">else</span> <span class="n">b</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">next</span> <span class="k">if</span> <span class="n">q</span> <span class="k">else</span> <span class="n">a</span>
+    <span class="k">return</span> <span class="n">p</span>
+</code></pre>
+<h3 id="section-9">Combined pattern: Palindrome list</h3>
+<p>Find the middle with fast/slow, reverse the second half, compare, optionally restore. O(n) time, O(1) space.</p>
+<h3 id="section-10">Pitfalls</h3>
+<ul>
+<li>Losing the rest of the list: always save <code>cur.next</code> before overwriting it.</li>
+<li>Null checks: <code>fast and fast.next</code> in that order.</li>
+<li>Forgetting to terminate the new tail (<code>tail.next = None</code>) when you rebuild lists and create an accidental cycle.</li>
+<li>Drawing the pointers on paper for 3 nodes catches most bugs.</li>
+</ul>
+<h3 id="section-11">Practice</h3>
+<p>Reverse Linked List (I, II), Merge Two Sorted Lists, Remove Nth Node From End, Linked List Cycle (I, II), Intersection of Two Linked Lists, Palindrome Linked List, Reorder List, Reverse Nodes in k-Group, Merge k Sorted Lists, Copy List with Random Pointer.</p>
+<hr/>
+<nav class="reading-next" aria-label="Continue reading"><a rel="prev" href="read-4.html">← Binary Search</a><a rel="next" href="read-6.html">Stacks and Queues · When to use it →</a></nav>
+</main></div>
+<script type="application/json" id="visual-data">{"5": {"nodes": [["A", 90, 70], ["B", 260, 70], ["C", 430, 70]], "directed": true, "edges": [], "states": [[["A"], [["A", "B"], ["B", "C"]]], [["B"], [["B", "C"]]], [["C"], [["C", "B"], ["B", "A"]]]]}}</script><script src="diagrams.js"></script></body></html>
