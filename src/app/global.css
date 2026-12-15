@@ -7,7 +7,7 @@
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
 
-  --primary: oklch(0.7859 0.1674 70.04);
+  --primary: oklch(0.54 0.14 55);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.141 0.005 285.823);
@@ -39,7 +39,7 @@
   --card: oklch(0.215 0.0194 280.25);
   --card-foreground: oklch(0.985 0 0);
 
-  --border: oklch(0.274 0.006 286.033);
+  --border: oklch(0.35 0.014 280);
   --ring: oklch(0.552 0.016 285.938);
 }
 
@@ -207,3 +207,17 @@ html.dark .shiki span {
   }
 }
 
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="card"],
+  [data-slot="card"] * {
+    transition: none;
+  }
+}

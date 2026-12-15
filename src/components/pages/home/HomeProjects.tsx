@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { DatabaseIcon, LinkSquare02Icon } from '@hugeicons/core-free-icons'
+import { DatabaseIcon, ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import {
   SectionHeader,
   SectionHeaderText,
@@ -31,7 +31,7 @@ export function HomeProjects({ locale = 'en', ...props }: HomeProjectsProps) {
   const dict = getDictionary(locale)
 
   return (
-    <section className="@container/projects" {...props}>
+    <section id="projects" className="@container/projects scroll-mt-8" {...props}>
       <SectionHeader>
         <SectionHeaderTitle>{dict.projects.title}</SectionHeaderTitle>
         <SectionHeaderText>
@@ -42,12 +42,10 @@ export function HomeProjects({ locale = 'en', ...props }: HomeProjectsProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         {projectsData.map((project) => {
           const loc = project.locales[locale] || project.locales.en
-          const linkHref = project.isInternal
-            ? getLocalizedPath(project.link, locale)
-            : project.link
+          const linkHref = getLocalizedPath(project.link, locale)
 
           return (
-            <Card key={project.id}>
+            <Card key={project.id} className="focus-within:ring-primary/40 motion-safe:hover:-translate-y-0.5">
               <CardHeader>
                 <div className="flex items-center gap-2.5">
                   <div className="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted/50">
@@ -55,18 +53,12 @@ export function HomeProjects({ locale = 'en', ...props }: HomeProjectsProps) {
                   </div>
 
                   <CardTitle>
-                    {linkHref ? (
-                      <Link
-                        className="after:absolute after:inset-0 hover:underline"
-                        href={linkHref}
-                        target={project.isInternal ? undefined : '_blank'}
-                        rel={project.isInternal ? undefined : 'noreferrer'}
-                      >
-                        {project.name}
-                      </Link>
-                    ) : (
-                      project.name
-                    )}
+                    <Link
+                      className="after:absolute after:inset-0 hover:underline focus-visible:outline-none"
+                      href={linkHref}
+                    >
+                      {project.name}
+                    </Link>
                   </CardTitle>
 
                   {project.status && (
@@ -81,11 +73,9 @@ export function HomeProjects({ locale = 'en', ...props }: HomeProjectsProps) {
                 <p>{loc.description}</p>
               </CardContent>
 
-              {linkHref && (
-                <CardIndicator>
-                  <Icon icon={LinkSquare02Icon} />
-                </CardIndicator>
-              )}
+              <CardIndicator className="pointer-events-none text-primary">
+                <Icon icon={ArrowRight02Icon} />
+              </CardIndicator>
             </Card>
           )
         })}

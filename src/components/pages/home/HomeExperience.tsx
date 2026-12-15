@@ -11,7 +11,7 @@ import {
   SiJenkins,
   SiPydantic,
   SiSap,
-  SiSonar,
+  SiPostgresql,
 } from 'react-icons/si'
 import { FaJava } from 'react-icons/fa6'
 import {
@@ -37,8 +37,8 @@ const skillIcons: Record<string, ReactNode> = {
   Redis: <SiRedis className="size-3 text-[#FF4438]" />,
   'SAP BTP': <SiSap className="size-3 text-[#008FD3]" />,
   'S/4HANA': <SiSap className="size-3 text-[#008FD3]" />,
-  SonarQube: <SiSonar className="size-3 text-[#4C9BD4]" />,
-  Pydantic: <SiPydantic className="size-3 text-[#E92063]" />,
+  PostgreSQL: <SiPostgresql className="size-3 text-[#4169E1]" />,
+  'Pydantic AI': <SiPydantic className="size-3 text-[#E92063]" />,
   Jenkins: <SiJenkins className="size-3 text-[#D24939]" />,
   Django: <SiDjango className="size-3 text-[#092E20] dark:text-[#44B78B]" />,
   Celery: <SiCelery className="size-3 text-[#37814A]" />,
@@ -62,7 +62,7 @@ export function HomeExperience({ locale = 'en', ...props }: HomeExperienceProps)
 
       <div className="space-y-4">
         {experiences.map((exp) => {
-          const loc = exp.locales[locale as keyof typeof exp.locales] || exp.locales.en
+          const loc = exp.locales[locale]
           const isExpanded = expandedId === exp.id
 
           return (
@@ -127,15 +127,15 @@ export function HomeExperience({ locale = 'en', ...props }: HomeExperienceProps)
                       {exp.skills.slice(0, 4).map((skill) => (
                         <span
                           key={skill}
-                          className="inline-flex items-center gap-1 rounded-xs bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border/40"
+                          className="inline-flex items-center gap-1 rounded-sm bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground border border-border/60"
                         >
                           {skillIcons[skill] && <span className="shrink-0">{skillIcons[skill]}</span>}
                           <span>{skill}</span>
                         </span>
                       ))}
                       {exp.skills.length > 4 && (
-                        <span className="font-mono text-[10px] text-muted-foreground/70">
-                          +{exp.skills.length - 4} more
+                        <span className="font-mono text-[11px] text-muted-foreground/70">
+                          +{exp.skills.length - 4}
                         </span>
                       )}
                     </div>
@@ -143,12 +143,12 @@ export function HomeExperience({ locale = 'en', ...props }: HomeExperienceProps)
 
                   {/* Expanded Accordion Section */}
                   {isExpanded && (
-                    <div className="pt-3 border-t border-border/60 mt-3 space-y-3.5 animate-in fade-in slide-in-from-top-1 duration-150">
+                    <div className="-ml-15 sm:ml-0 pt-3 border-t border-border/60 mt-3 space-y-3.5 motion-safe:animate-[reveal_180ms_ease-out]">
                       {loc.highlights && loc.highlights.length > 0 && (
-                        <ul className="space-y-1.5 text-xs text-foreground/85 leading-relaxed">
+                        <ul className="space-y-2 text-sm text-foreground/85 leading-relaxed">
                           {loc.highlights.map((highlight, idx) => (
                             <li key={idx} className="flex items-start gap-2">
-                              <span className="text-primary select-none mt-0.5">•</span>
+                              <span className="text-primary select-none">•</span>
                               <span>{highlight}</span>
                             </li>
                           ))}

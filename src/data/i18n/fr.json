@@ -12,17 +12,17 @@
     "name": "Anssem Abdessamad",
     "location_prefix": "Ingénieur logiciel backend basé à",
     "location": "Paris, France",
-    "intro": "Transformer les besoins backend complexes en logiciels simples et fiables.",
+    "intro": "Je développe des pipelines de données et des services backend, de la collecte de statistiques de football au diagnostic des échecs de traitements ETL.",
     "availability": "Disponible pour de nouveaux projets ; discutons !",
     "github": "GitHub"
   },
   "tech_stack": {
     "title": "Stack Technique",
-    "subtitle": "Les technologies que j'utilise pour mes projets personnels et professionnels :"
+    "subtitle": "Mes outils pour les pipelines de données, les services backend et les applications web."
   },
   "experience": {
     "title": "Expérience",
-    "subtitle": "Parcours professionnel en ingénierie logicielle et stages backend :"
+    "subtitle": "Sélectionnez une expérience pour découvrir mes réalisations et leurs résultats."
   },
   "education": {
     "title": "Formation",
@@ -30,7 +30,9 @@
   },
   "projects": {
     "title": "Projets",
-    "subtitle": "Sélection de projets d'ingénierie logicielle et open source :"
+    "subtitle": "Sélection de projets d'ingénierie logicielle et open source :",
+    "source": "Code source",
+    "how": "Fonctionnement"
   },
   "posts": {
     "title": "Articles Récents",

@@ -4,6 +4,11 @@ import {
   SectionHeaderTitle,
 } from '@/components/layout/SectionHeader'
 import {
+  SiApacheairflow,
+  SiApachekafka,
+  SiApachespark,
+  SiDatabricks,
+  SiPandas,
   SiGo,
   SiSpringboot,
   SiPython,
@@ -18,6 +23,7 @@ import {
   SiTailwindcss,
   SiLinux,
 } from 'react-icons/si'
+import { FiDatabase, FiGitMerge } from 'react-icons/fi'
 import { FaJava } from 'react-icons/fa6'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import type { HTMLAttributes, ReactNode } from 'react'
@@ -32,6 +38,13 @@ const techItems: TechItem[] = [
   { name: 'Java', icon: <FaJava className="size-3.5 text-[#ED8B00]" /> },
   { name: 'Spring Boot', icon: <SiSpringboot className="size-3.5 text-[#6DB33F]" /> },
   { name: 'Python', icon: <SiPython className="size-3.5 text-[#3776AB]" /> },
+  { name: 'Airflow', icon: <SiApacheairflow className="size-3.5 text-cyan-600" /> },
+  { name: 'PySpark', icon: <SiApachespark className="size-3.5 text-orange-600" /> },
+  { name: 'Delta Lake', icon: <FiDatabase className="size-3.5 text-sky-600" /> },
+  { name: 'dbt', icon: <FiGitMerge className="size-3.5 text-orange-500" /> },
+  { name: 'Databricks', icon: <SiDatabricks className="size-3.5 text-red-500" /> },
+  { name: 'Pandas', icon: <SiPandas className="size-3.5 text-[#150458] dark:text-[#E70488]" /> },
+  { name: 'Kafka', icon: <SiApachekafka className="size-3.5 text-foreground" /> },
   { name: 'Postgres', icon: <SiPostgresql className="size-3.5 text-[#4169E1]" /> },
   { name: 'Redis', icon: <SiRedis className="size-3.5 text-[#FF4438]" /> },
   { name: 'Celery', icon: <SiCelery className="size-3.5 text-[#37814A]" /> },
@@ -63,7 +76,7 @@ export function HomeTechStack({ locale = 'en', ...props }: HomeTechStackProps) {
       <ul className="flex flex-wrap items-center gap-2">
         {techItems.map((item) => (
           <li key={item.name}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-mono text-foreground shadow-2xs hover:border-foreground/25 hover:bg-muted/50 transition-colors">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-mono text-foreground shadow-2xs hover:border-primary/45 hover:bg-primary/5 motion-safe:transition motion-safe:hover:-translate-y-0.5">
               <span className="shrink-0 flex items-center justify-center">
                 {item.icon}
               </span>

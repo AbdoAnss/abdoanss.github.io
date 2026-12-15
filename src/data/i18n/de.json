@@ -12,17 +12,17 @@
     "name": "Anssem Abdessamad",
     "location_prefix": "Backend-Softwareentwickler in",
     "location": "Paris, Frankreich",
-    "intro": "Komplexe Backend-Anforderungen in einfache, verlässliche Software verwandeln.",
+    "intro": "Ich entwickle Datenpipelines und Backend-Dienste, von der Erfassung von Fußballstatistiken bis zur Fehlerdiagnose bei ETL-Jobs.",
     "availability": "Verfügbar für neue Projekte; lass uns sprechen!",
     "github": "GitHub"
   },
   "tech_stack": {
     "title": "Tech Stack",
-    "subtitle": "Mein Tech-Stack für persönliche Projekte und Entwicklungsarbeit:"
+    "subtitle": "Meine Werkzeuge für Datenpipelines, Backend-Dienste und Webanwendungen."
   },
   "experience": {
     "title": "Berufserfahrung",
-    "subtitle": "Software-Engineering und Backend-Praktika:"
+    "subtitle": "Wähle eine Station, um mehr über meine Arbeit und die Ergebnisse zu erfahren."
   },
   "education": {
     "title": "Ausbildung",
@@ -30,7 +30,9 @@
   },
   "projects": {
     "title": "Projekte",
-    "subtitle": "Ausgewählte Software- und Open-Source-Projekte:"
+    "subtitle": "Ausgewählte Software- und Open-Source-Projekte:",
+    "source": "Quellcode",
+    "how": "Funktionsweise"
   },
   "posts": {
     "title": "Aktuelle Beiträge",

@@ -12,17 +12,17 @@
     "name": "Anssem Abdessamad",
     "location_prefix": "A backend software engineer based in",
     "location": "Paris, France",
-    "intro": "Turning complex backend requirements into simple, reliable software.",
+    "intro": "I build data pipelines and backend services, from collecting football stats to diagnosing failed ETL jobs.",
     "availability": "Available for new projects; let's talk!",
     "github": "GitHub"
   },
   "tech_stack": {
     "title": "Tech Stack",
-    "subtitle": "The tech stack I use for my personal and engineering work:"
+    "subtitle": "Tools I use for data pipelines, backend services and web apps."
   },
   "experience": {
     "title": "Experience",
-    "subtitle": "Professional software engineering work and backend internships:"
+    "subtitle": "Select a role to see what I built and how it performed."
   },
   "education": {
     "title": "Education",
@@ -30,7 +30,9 @@
   },
   "projects": {
     "title": "Projects",
-    "subtitle": "Selected software engineering and open-source projects:"
+    "subtitle": "Selected software engineering and open-source projects:",
+    "source": "View source",
+    "how": "How it works"
   },
   "posts": {
     "title": "Recent Posts",

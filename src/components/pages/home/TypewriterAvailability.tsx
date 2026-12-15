@@ -51,15 +51,16 @@ export function TypewriterAvailability({ text }: TypewriterAvailabilityProps) {
         className="group inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground select-none"
       >
         <span className="relative flex size-2 shrink-0">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+          <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-emerald-400 opacity-75"></span>
           <span className="relative inline-flex size-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"></span>
         </span>
         <span className="text-foreground/90 group-hover:text-foreground">
-          {displayedText}
+          <span className="motion-reduce:hidden">{displayedText}</span>
+          <span className="motion-safe:hidden">{text}</span>
         </span>
         <span
           aria-hidden="true"
-          className="inline-block w-[1.5px] h-3.5 bg-foreground/80 animate-pulse -ml-0.5"
+          className="inline-block w-[1.5px] h-3.5 bg-foreground/80 motion-safe:animate-pulse motion-reduce:hidden -ml-0.5"
         />
       </Link>
     </div>
