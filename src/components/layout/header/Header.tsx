@@ -1,3 +1,7 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import { getDictionary, getLocalizedPath } from '@/lib/i18n'
 import Link from 'next/link'
 import { Container } from '@/components/layout/Container'
 import { Logo } from '@/components/logos/Logo'
@@ -6,31 +10,41 @@ import { HeaderThemeToggle } from './HeaderThemeToggle'
 import type { HTMLAttributes } from 'react'
 
 export function Header(props: HTMLAttributes<HTMLElement>) {
+  const path = usePathname()
+  const locale = path.startsWith('/fr') ? 'fr' : path.startsWith('/de') ? 'de' : 'en'
+  const dict = getDictionary(locale)
+  const home = getLocalizedPath('/', locale)
   return (
-    <header {...props}>
-      <Container className="flex h-18 items-center justify-between" variant="fluid">
+    <header className="border-b" {...props}>
+      <Container className="max-w-[1104px] flex h-18 items-center justify-between" variant="fluid">
         <Link
-          href="/"
+          href={home}
           className="group inline-flex items-center gap-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm py-1"
           aria-label="Home"
         >
           <Logo className="size-5 shrink-0 text-primary transition-transform group-hover:scale-105" />
-          <span className="font-heading text-lg font-bold tracking-wider text-foreground">
+          <span className="hidden min-[380px]:inline font-heading text-lg font-bold tracking-wider text-foreground">
             AA
           </span>
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           <nav>
             <ul className="flex items-center gap-1">
-              <li>
-                <Link
-                  href="/posts"
-                  className="rounded px-2.5 py-1 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                >
-                  Posts
-                </Link>
-              </li>
+              {[
+                [home + '#projects', dict.nav.projects],
+                [home + '#experience', dict.experience.title],
+                [getLocalizedPath('/posts', locale), dict.nav.posts],
+              ].map(([href, label], index) => (
+                <li key={href} className={index === 1 ? 'hidden sm:block' : ''}>
+                  <Link
+                    href={href}
+                    className="px-1.5 sm:px-3 text-sm font-medium hover:text-primary transition-colors"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
 
