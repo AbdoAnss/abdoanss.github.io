@@ -1,0 +1,89 @@
+{
+  "season": "2026-27",
+  "observedAt": "2026-12-15T10:00:04.303Z",
+  "rosterPlayers": 683,
+  "historyPlayers": 683,
+  "appearancePlayers": 467,
+  "players": [
+    {
+      "name": "Wirtz",
+      "club": "Liverpool",
+      "price": 8.1,
+      "ownership": 36.4,
+      "points": 46,
+      "minutes": 440,
+      "weeks": "5/5",
+      "xg": 1.32
+    },
+    {
+      "name": "Barnes",
+      "club": "Newcastle",
+      "price": 6.5,
+      "ownership": 24.3,
+      "points": 35,
+      "minutes": 450,
+      "weeks": "5/5",
+      "xg": 3.17
+    },
+    {
+      "name": "Muniz",
+      "club": "Fulham",
+      "price": 5.3,
+      "ownership": 1.1,
+      "points": 34,
+      "minutes": 358,
+      "weeks": "5/5",
+      "xg": 2.0
+    },
+    {
+      "name": "B.Fernandes",
+      "club": "Man Utd",
+      "price": 11.7,
+      "ownership": 20.9,
+      "points": 33,
+      "minutes": 450,
+      "weeks": "5/5",
+      "xg": 1.98
+    },
+    {
+      "name": "Calvert-Lewin",
+      "club": "Leeds",
+      "price": 6.4,
+      "ownership": 26.7,
+      "points": 33,
+      "minutes": 436,
+      "weeks": "5/5",
+      "xg": 3.12
+    },
+    {
+      "name": "Barry",
+      "club": "Everton",
+      "price": 5.7,
+      "ownership": 11.4,
+      "points": 33,
+      "minutes": 419,
+      "weeks": "5/5",
+      "xg": 2.87
+    },
+    {
+      "name": "McBurnie",
+      "club": "Hull City",
+      "price": 5.6,
+      "ownership": 3.5,
+      "points": 33,
+      "minutes": 353,
+      "weeks": "5/5",
+      "xg": 2.04
+    },
+    {
+      "name": "Alysson",
+      "club": "Aston Villa",
+      "price": 5.0,
+      "ownership": 1.8,
+      "points": 33,
+      "minutes": 317,
+      "weeks": "5/5",
+      "xg": 1.0
+    }
+  ]
+}

@@ -1,11 +1,31 @@
 [
   {
+    "id": "fpl-data-platform",
+    "name": "Fantasy Premier League Data Platform",
+    "link": "/projects/fpl-data-platform",
+    "locales": {
+      "en": {
+        "description": "An hourly pipeline that turns FPL API snapshots into match-level player statistics and a Databricks dashboard."
+      },
+      "fr": {
+        "description": "Collecte horaire, stockage Bronze rejouable, transformations Delta Lake et tableau de bord Databricks. Explorez un instantané interactif."
+      },
+      "de": {
+        "description": "Stündliche Erfassung, wiederverarbeitbare Bronze-Daten, Delta-Lake-Transformationen und ein Databricks-Dashboard. Interaktive Momentaufnahme ansehen."
+      }
+    },
+    "tags": [
+      "PySpark",
+      "Delta Lake",
+      "dbt",
+      "Databricks"
+    ],
+    "category": "Data"
+  },
+  {
     "id": "go-fantasy-pl",
     "name": "go-fantasy-pl",
-    "status": "Active",
-    "statusVariant": "emerald",
     "link": "/projects/go-fantasy-pl",
-    "isInternal": true,
     "locales": {
       "en": {
         "description": "Typed Go client for the Fantasy Premier League API with caching and rate limiting."
@@ -16,25 +36,189 @@
       "de": {
         "description": "Typisierter Go-Client für die Fantasy Premier League API mit Caching und Rate Limiting."
       }
-    }
+    },
+    "tags": [
+      "Go",
+      "Redis",
+      "REST"
+    ],
+    "category": "Backend"
+  },
+  {
+    "id": "microservices-graph",
+    "name": "Microservices Graph Manager",
+    "link": "/projects/microservices-graph",
+    "locales": {
+      "en": {
+        "description": "Dependency graph editor backed by Neo4j. Uses Tarjan's algorithm to find cycles between services.",
+        "details": [
+          "I model each service as a node and each call as a directed edge. The React Flow editor lets me change those relationships and save the graph in Neo4j.",
+          "If Orders calls Billing, Billing calls Stock and Stock calls Orders, each service indirectly depends on itself. Tarjan’s algorithm groups the three into one strongly connected component, giving me a specific set of calls to review."
+        ]
+      },
+      "fr": {
+        "description": "Éditeur de graphes de dépendances avec Neo4j. Utilise l’algorithme de Tarjan pour détecter les cycles entre services.",
+        "details": [
+          "Chaque service est un nœud et chaque appel un arc orienté. L’éditeur React Flow permet de modifier ces relations et de les enregistrer dans Neo4j.",
+          "Si Commandes appelle Facturation, qui appelle Stock, qui rappelle Commandes, chaque service dépend indirectement de lui-même. L’algorithme de Tarjan les regroupe dans une composante fortement connexe pour cibler les appels à revoir."
+        ]
+      },
+      "de": {
+        "description": "Editor für Abhängigkeitsgraphen mit Neo4j. Erkennt Zyklen zwischen Diensten mit dem Tarjan-Algorithmus.",
+        "details": [
+          "Jeder Dienst ist ein Knoten, jeder Aufruf eine gerichtete Kante. Im React-Flow-Editor bearbeite ich diese Beziehungen und speichere sie in Neo4j.",
+          "Wenn Bestellung die Abrechnung aufruft, diese das Lager und das Lager wiederum die Bestellung, hängt jeder Dienst indirekt von sich selbst ab. Tarjans Algorithmus fasst die drei zu einer starken Zusammenhangskomponente zusammen. So kann ich die betroffenen Aufrufe gezielt prüfen."
+        ]
+      }
+    },
+    "tags": [
+      "Neo4j",
+      "React Flow",
+      "Tarjan"
+    ],
+    "category": "Backend",
+    "repository": "https://github.com/AbdoAnss/cyclic-dependency-microservices-detection"
+  },
+  {
+    "id": "spring-microservices",
+    "name": "Spring Boot, gRPC & Kafka",
+    "link": "/projects/spring-microservices",
+    "locales": {
+      "en": {
+        "description": "Product and order services that use gRPC for synchronous calls and Kafka for asynchronous events.",
+        "details": [
+          "When the order service needs product details, it makes a gRPC request to the product service. The order can only proceed once that lookup returns, so product availability directly affects the request path.",
+          "Order and availability changes travel as Kafka events. Consumers can process those updates independently. The trade-off is that a consumer may still see the old state while an event is in transit."
+        ]
+      },
+      "fr": {
+        "description": "Services de gestion des produits et des commandes avec gRPC pour les appels synchrones et Kafka pour les événements asynchrones.",
+        "details": [
+          "Quand le service de commande a besoin des détails d’un produit, il interroge le service produit via gRPC. La commande attend la réponse et dépend donc de la disponibilité du service produit.",
+          "Les changements de commande et de disponibilité transitent par Kafka. Chaque consommateur les traite à son rythme, au risque de voir un état périmé tant qu’un événement est en transit."
+        ]
+      },
+      "de": {
+        "description": "Produkt- und Bestelldienste mit gRPC für synchrone Aufrufe und Kafka für asynchrone Ereignisse.",
+        "details": [
+          "Für Produktdetails fragt der Bestelldienst den Produktdienst über gRPC ab. Die Bestellung wartet auf die Antwort und hängt daher von der Erreichbarkeit des Produktdienstes ab.",
+          "Änderungen an Bestellungen und Verfügbarkeiten laufen als Ereignisse über Kafka. Empfänger verarbeiten diese unabhängig, können aber bis zum Eintreffen eines Ereignisses noch den alten Stand sehen."
+        ]
+      }
+    },
+    "tags": [
+      "Java",
+      "Spring Boot",
+      "gRPC",
+      "Kafka"
+    ],
+    "category": "Backend",
+    "repository": "https://github.com/AbdoAnss/spring-boot-grpc-kafka-microservices"
+  },
+  {
+    "id": "public-tenders",
+    "name": "Moroccan Public Tenders",
+    "link": "/projects/public-tenders",
+    "locales": {
+      "en": {
+        "description": "Python pipeline that collects cleaning-services contract awards, extracts data from scanned PDFs with OCR, and exports bid data from SQLite to Excel.",
+        "details": [
+          "I used Playwright to collect cleaning contract awards from Morocco’s public procurement portal. Some results only exist as scanned pages, so I convert those PDF pages to images and run Tesseract to recover the bid text.",
+          "SQLite keeps the extracted bids separate from the reporting step. I can regenerate an Excel workbook for price comparisons without opening each notice or repeating OCR."
+        ]
+      },
+      "fr": {
+        "description": "Pipeline Python qui collecte les résultats des marchés de nettoyage, extrait les données des PDF numérisés par OCR et les exporte de SQLite vers Excel.",
+        "details": [
+          "Avec Playwright, je collecte les résultats des marchés de nettoyage sur le portail marocain des marchés publics. Pour les PDF numérisés, je convertis les pages en images et je récupère le texte des offres avec Tesseract.",
+          "SQLite sépare les offres extraites de la production du rapport. Je peux régénérer un classeur Excel pour comparer les prix sans rouvrir chaque avis ni relancer l’OCR."
+        ]
+      },
+      "de": {
+        "description": "Python-Pipeline, die Vergaben für Reinigungsleistungen erfasst, gescannte PDFs per OCR ausliest und Angebotsdaten aus SQLite nach Excel exportiert.",
+        "details": [
+          "Mit Playwright erfasse ich vergebene Reinigungsaufträge auf Marokkos Vergabeportal. Gescannte PDF-Seiten wandle ich in Bilder um und lese die Angebote mit Tesseract aus.",
+          "SQLite speichert die extrahierten Gebote unabhängig vom Bericht. So kann ich die Excel-Datei für Preisvergleiche neu erstellen, ohne alle Bekanntmachungen erneut zu laden oder die Texterkennung zu wiederholen."
+        ]
+      }
+    },
+    "tags": [
+      "Python",
+      "Playwright",
+      "Tesseract",
+      "SQLite"
+    ],
+    "category": "Data",
+    "repository": "https://github.com/AbdoAnss/marchespublics-scraper"
+  },
+  {
+    "id": "aseds-store",
+    "name": "Aseds Store",
+    "link": "/projects/aseds-store",
+    "locales": {
+      "en": {
+        "description": "E-commerce app with product search, a cart, checkout, and order management. Built with Next.js, Prisma, and PostgreSQL.",
+        "details": [
+          "Shoppers can filter the catalog, search for a product and add it to a cart. Checkout turns that selection into an order that staff can review in the admin panel.",
+          "NextAuth handles sign-in. I use Prisma to read and write product and order data in PostgreSQL, so the storefront and the admin panel work from the same catalog."
+        ]
+      },
+      "fr": {
+        "description": "Boutique en ligne avec recherche de produits, panier, paiement et gestion des commandes. Développée avec Next.js, Prisma et PostgreSQL.",
+        "details": [
+          "Les clients peuvent filtrer le catalogue, rechercher un produit et l’ajouter au panier. La validation du panier crée une commande visible dans l’espace d’administration.",
+          "NextAuth gère la connexion. Avec Prisma, je lis et modifie les produits et commandes dans PostgreSQL. La boutique et l’administration partagent ainsi le même catalogue."
+        ]
+      },
+      "de": {
+        "description": "Onlineshop mit Produktsuche, Warenkorb, Checkout und Bestellverwaltung. Entwickelt mit Next.js, Prisma und PostgreSQL.",
+        "details": [
+          "Kunden filtern den Katalog, suchen Produkte und legen sie in den Warenkorb. Beim Abschluss entsteht eine Bestellung, die das Team im Verwaltungsbereich einsehen kann.",
+          "NextAuth übernimmt die Anmeldung. Über Prisma lese und schreibe ich Produkt- und Bestelldaten in PostgreSQL. Shop und Verwaltung greifen so auf denselben Katalog zu."
+        ]
+      }
+    },
+    "tags": [
+      "Next.js",
+      "Prisma",
+      "PostgreSQL"
+    ],
+    "category": "Web",
+    "repository": "https://github.com/AbdoAnss/next-prisma-store"
   },
   {
     "id": "portfolio",
     "name": "Portfolio Website",
-    "status": "Active",
-    "statusVariant": "emerald",
-    "link": "https://github.com/AbdoAnss/abdoanss.github.io",
-    "isInternal": false,
+    "link": "/projects/portfolio",
     "locales": {
       "en": {
-        "description": "Personal developer website and engineering blog built with Next.js and Tailwind CSS."
+        "description": "Personal developer website and engineering blog built with Next.js and Tailwind CSS.",
+        "details": [
+          "I keep project descriptions in one dataset with English, French and German text. Next.js uses the same project ID to build the homepage links and the localized detail pages.",
+          "At build time, Markdown posts become HTML with highlighted code and typeset equations. GitHub Pages serves the static files, while browser components handle interactions like filtering projects and exploring the football dataset."
+        ]
       },
       "fr": {
-        "description": "Site web personnel et blog technique d'ingénierie logicielle avec Next.js et Tailwind CSS."
+        "description": "Site web personnel et blog technique d'ingénierie logicielle avec Next.js et Tailwind CSS.",
+        "details": [
+          "Les descriptions en anglais, français et allemand partagent un même fichier. Next.js utilise l’identifiant du projet pour générer les liens de l’accueil et les pages détaillées dans chaque langue.",
+          "À la compilation, les articles Markdown deviennent des pages HTML avec coloration du code et rendu des équations. GitHub Pages sert les fichiers statiques. Le navigateur gère les filtres et l’exploration des données de football."
+        ]
       },
       "de": {
-        "description": "Persönliche Entwickler-Website und Blog, erstellt mit Next.js und Tailwind CSS."
+        "description": "Persönliche Entwickler-Website und Blog, erstellt mit Next.js und Tailwind CSS.",
+        "details": [
+          "Ich pflege die englischen, französischen und deutschen Projekttexte in einer Datei. Next.js erzeugt aus derselben Projekt-ID die Links der Startseite und die Detailseiten in jeder Sprache.",
+          "Beim Build entstehen aus Markdown HTML-Seiten mit hervorgehobenem Code und gesetzten Formeln. GitHub Pages liefert die statischen Dateien aus. Der Browser übernimmt die Projektfilter und die interaktive Ansicht der Fußballdaten."
+        ]
       }
-    }
+    },
+    "tags": [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "category": "Web",
+    "repository": "https://github.com/AbdoAnss/abdoanss.github.io"
   }
 ]

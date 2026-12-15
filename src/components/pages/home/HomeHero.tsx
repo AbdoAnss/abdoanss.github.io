@@ -1,72 +1,56 @@
-import Link from 'next/link'
-import { Mail01Icon, GithubIcon } from '@hugeicons/core-free-icons'
-import { IconFlagFrance } from '@/components/icons/IconFlagFrance'
-import { PageTitle } from '@/components/layout/PageTitle'
+import { FiGithub, FiLinkedin, FiMail, FiMapPin } from 'react-icons/fi'
 import { buttonVariants } from '@/components/ui/Button'
-import { Icon } from '@/components/ui/Icon'
 import links from '@/data/links.json'
-import { ResumeDropdown } from './ResumeDropdown'
-import { TypewriterAvailability } from './TypewriterAvailability'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import type { HTMLAttributes } from 'react'
+import { DataStack } from './DataStack'
 
-export interface HomeHeroProps extends HTMLAttributes<HTMLElement> {
-  locale?: Locale
-}
-
-export function HomeHero({ locale = 'en', ...props }: HomeHeroProps) {
-  const dict = getDictionary(locale)
-
+export function HomeHero({ locale = 'en' }: { locale?: Locale }) {
+  const { hero } = getDictionary(locale)
   return (
-    <section {...props}>
-      <PageTitle className="mb-4">
-        {dict.hero.greeting}{' '}
-        <span className="underline decoration-wavy decoration-primary underline-offset-6 decoration-[2px]">
-          {dict.hero.name}
-        </span>
-        !
-      </PageTitle>
-
-      <div className="mb-6 space-y-2.5 leading-relaxed text-pretty text-foreground">
-        <p>
-          {dict.hero.location_prefix}&nbsp;{dict.hero.location}
-          <IconFlagFrance
-            className={cn(
-              'ml-2 inline-block h-2.25 w-3.25 shrink-0 -translate-y-0.5 rounded-xs',
-              'drop-shadow-[0_0_1px_rgba(0,0,0,0.2)]'
-            )}
-          />
+    <section className="relative grid items-center pt-4 sm:pt-8 lg:grid-cols-[60%_40%]">
+      <div className="relative z-10">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+          <span className="ml-1 size-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/12" />
+          {hero.availability}
+          <span className="h-3 border-l" />
+          <span className="flex items-center gap-1.5">
+            <FiMapPin />
+            {hero.location}
+          </span>
+        </div>
+        <h1 className="mt-6 text-[clamp(1.8rem,8.8vw,3.85rem)] leading-[1.08] font-semibold tracking-[-0.06em] text-foreground">
+          {hero.name}
+        </h1>
+        <p className="mt-3 text-xl font-medium tracking-tight text-primary sm:text-[1.7rem]">
+          {hero.role}
         </p>
-
-        <p className="text-muted-foreground">
-          {dict.hero.intro}
+        <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-pretty sm:text-[17px]">
+          {hero.intro}
         </p>
-
-        <TypewriterAvailability text={dict.hero.availability} />
+        <div className="mt-7 flex flex-wrap items-center gap-2.5">
+          <a href="#contact" className={buttonVariants() + ' h-10 rounded-lg px-4'}>
+            <FiMail />
+            {hero.cta}
+          </a>
+          {(
+            [
+              [links.social.github, 'GitHub', FiGithub],
+              [links.social.linkedin, 'LinkedIn', FiLinkedin],
+            ] as const
+          ).map(([url, label, Icon]) => (
+            <a
+              key={label}
+              href={url}
+              aria-label={label}
+              className={buttonVariants({ variant: 'outline' }) + ' h-10 rounded-lg bg-card'}
+            >
+              <Icon />
+              <span className="hidden sm:inline">{label}</span>
+            </a>
+          ))}
+        </div>
       </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          className={cn(buttonVariants({ variant: 'default' }))}
-          href={`mailto:${links.email}`}
-        >
-          <Icon icon={Mail01Icon} />
-          {dict.hero.send_email}
-        </Link>
-
-        <ResumeDropdown label={dict.hero.resume} />
-
-        <Link
-          className={cn(buttonVariants({ variant: 'secondary' }))}
-          href={links.social.github}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Icon icon={GithubIcon} />
-          {dict.hero.github}
-        </Link>
-      </div>
+      <DataStack />
     </section>
   )
 }

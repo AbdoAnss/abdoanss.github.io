@@ -12,11 +12,11 @@
     "name": "Anssem Abdessamad",
     "location_prefix": "Ingénieur logiciel backend basé à",
     "location": "Paris, France",
-    "intro": "Transformer les besoins backend complexes en logiciels simples et fiables.",
-    "availability": "Disponible pour de nouveaux projets ; discutons !",
-    "send_email": "Envoyer un email",
-    "resume": "Voir mon CV",
-    "github": "GitHub"
+    "intro": "Je développe des pipelines de données et des API, du traitement de données financières chez SAP au suivi des statistiques de Premier League dans un lakehouse.",
+    "availability": "Disponible",
+    "github": "GitHub",
+    "role": "Ingénierie des données et systèmes backend",
+    "cta": "Me contacter"
   },
   "tech_stack": {
     "title": "Stack Technique",
@@ -32,13 +32,16 @@
   },
   "projects": {
     "title": "Projets",
-    "subtitle": "Sélection de projets d'ingénierie logicielle et open source :"
+    "subtitle": "Sélection de projets d'ingénierie logicielle et open source :",
+    "all": "Tous",
+    "how": "Fonctionnement",
+    "source": "Code source"
   },
   "posts": {
     "title": "Articles Récents",
     "all_title": "Blog Technique & Notes",
     "all_subtitle": "Analyses approfondies, architecture des systèmes et ingénierie logicielle.",
-    "view_all": "Voir tous les articles →",
+    "view_all": "Voir tous les articles",
     "min_read": "min de lecture",
     "published_on": "Publié le"
   },
