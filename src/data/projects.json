@@ -56,28 +56,58 @@
     "link": "/projects/microservices-graph",
     "locales": {
       "en": {
-        "description": "Dependency graph editor backed by Neo4j. Uses Tarjan's algorithm to find cycles between services.",
+        "summary": "Draw a map of your services and see which calls form a loop.",
+        "description": "Orders calls Billing. Billing checks Stock. Stock calls Orders. Each call makes sense on its own, but together they form a loop.",
         "details": [
-          "I model each service as a node and each call as a directed edge. The React Flow editor lets me change those relationships and save the graph in Neo4j.",
-          "If Orders calls Billing, Billing calls Stock and Stock calls Orders, each service indirectly depends on itself. Tarjan’s algorithm groups the three into one strongly connected component, giving me a specific set of calls to review."
-        ],
-        "summary": "A graph editor that finds circular dependencies between services."
+          {
+            "title": "Drawing the call path",
+            "body": "I built a visual editor where you can draw an arrow from one service to another and label what the call does. React Flow handles the diagram. I save the services and their connections in Neo4j so you can come back and edit the same map."
+          },
+          {
+            "title": "Which services belong to the loop?",
+            "body": "A reporting service might read from Orders without being part of the cycle. I use Tarjan’s algorithm to group services that can all reach one another. In this example, it picks out Orders, Billing and Stock and leaves Reporting out."
+          },
+          {
+            "title": "Testing a way out",
+            "body": "For two services that call each other directly, you can ask Gemini for ways to break the cycle. Edit the connection in the diagram and run the analysis again to check the proposed change."
+          }
+        ]
       },
       "fr": {
-        "description": "Éditeur de graphes de dépendances avec Neo4j. Utilise l’algorithme de Tarjan pour détecter les cycles entre services.",
+        "summary": "Cartographie les appels entre services et repère ceux qui forment une boucle.",
+        "description": "Le service Commandes appelle Facturation, qui consulte Stock. Stock rappelle Commandes. Chaque appel paraît logique, mais ensemble ils forment une boucle.",
         "details": [
-          "Chaque service est un nœud et chaque appel un arc orienté. L’éditeur React Flow permet de modifier ces relations et de les enregistrer dans Neo4j.",
-          "Si Commandes appelle Facturation, qui appelle Stock, qui rappelle Commandes, chaque service dépend indirectement de lui-même. L’algorithme de Tarjan les regroupe dans une composante fortement connexe pour cibler les appels à revoir."
-        ],
-        "summary": "Un éditeur de graphes qui détecte les dépendances circulaires entre services."
+          {
+            "title": "Tracer les appels",
+            "body": "J’ai créé un éditeur pour relier deux services par une flèche et préciser le rôle de chaque appel. React Flow gère le dessin. J’enregistre les services et leurs liens dans Neo4j pour pouvoir reprendre le schéma plus tard."
+          },
+          {
+            "title": "Quels services font partie de la boucle ?",
+            "body": "Un service de statistiques peut consulter Commandes sans faire partie du cycle. J’utilise l’algorithme de Tarjan pour regrouper les services qui peuvent tous se joindre, même indirectement. Ici, seuls Commandes, Facturation et Stock forment le groupe."
+          },
+          {
+            "title": "Tester une correction",
+            "body": "Quand deux services s’appellent directement l’un l’autre, Gemini peut proposer des pistes pour rompre le cycle. On peut alors modifier le schéma et relancer l’analyse pour vérifier la correction."
+          }
+        ]
       },
       "de": {
-        "description": "Editor für Abhängigkeitsgraphen mit Neo4j. Erkennt Zyklen zwischen Diensten mit dem Tarjan-Algorithmus.",
+        "summary": "Zeigt, welche Dienste einander aufrufen und wo dabei Schleifen entstehen.",
+        "description": "Der Bestelldienst ruft die Abrechnung auf. Die Abrechnung fragt den Lagerbestand ab. Das Lager ruft wiederum den Bestelldienst auf. Jeder Aufruf ist für sich plausibel, zusammen bilden sie einen Kreis.",
         "details": [
-          "Jeder Dienst ist ein Knoten, jeder Aufruf eine gerichtete Kante. Im React-Flow-Editor bearbeite ich diese Beziehungen und speichere sie in Neo4j.",
-          "Wenn Bestellung die Abrechnung aufruft, diese das Lager und das Lager wiederum die Bestellung, hängt jeder Dienst indirekt von sich selbst ab. Tarjans Algorithmus fasst die drei zu einer starken Zusammenhangskomponente zusammen. So kann ich die betroffenen Aufrufe gezielt prüfen."
-        ],
-        "summary": "Ein Grapheneditor, der zyklische Abhängigkeiten zwischen Diensten erkennt."
+          {
+            "title": "Aufrufe einzeichnen",
+            "body": "In meinem Editor lassen sich Dienste mit Pfeilen verbinden und die einzelnen Aufrufe beschriften. React Flow stellt den Graphen dar. Die Dienste und ihre Verbindungen speichere ich in Neo4j, damit sich der Entwurf später weiterbearbeiten lässt."
+          },
+          {
+            "title": "Welche Dienste gehören zum Kreis?",
+            "body": "Ein Berichtsdienst kann Bestellungen abfragen, ohne selbst zum Kreis zu gehören. Mit Tarjans Algorithmus gruppiere ich Dienste, die sich gegenseitig erreichen können. Hier sind das Bestellung, Abrechnung und Lager. Der Berichtsdienst bleibt außen vor."
+          },
+          {
+            "title": "Eine Änderung ausprobieren",
+            "body": "Wenn zwei Dienste einander direkt aufrufen, kann Gemini Vorschläge zur Auflösung des Kreises machen. Nach einer Änderung im Diagramm lässt sich die Analyse erneut starten und der Vorschlag überprüfen."
+          }
+        ]
       }
     },
     "tags": [
@@ -85,7 +115,8 @@
       "React Flow",
       "Tarjan"
     ],
-    "repository": "https://github.com/AbdoAnss/cyclic-dependency-microservices-detection"
+    "repository": "https://github.com/AbdoAnss/cyclic-dependency-microservices-detection",
+    "source": "master/backend/src/services/graphAnalyzer.ts"
   },
   {
     "id": "spring-microservices",
@@ -93,28 +124,58 @@
     "link": "/projects/spring-microservices",
     "locales": {
       "en": {
-        "description": "Product and order services that use gRPC for synchronous calls and Kafka for asynchronous events.",
+        "summary": "Prices an order immediately, then checks whether the warehouse can fill it.",
+        "description": "What happens when someone orders three items and only two are left? I built two Spring Boot services to explore when checkout needs an immediate answer and when it can wait.",
         "details": [
-          "When the order service needs product details, it makes a gRPC request to the product service. The order can only proceed once that lookup returns, so product availability directly affects the request path.",
-          "Order and availability changes travel as Kafka events. Consumers can process those updates independently. The trade-off is that a consumer may still see the old state while an event is in transit."
-        ],
-        "summary": "Product and order services that communicate over gRPC and Kafka."
+          {
+            "title": "The price comes first",
+            "body": "The order service asks the product service for the unit price over gRPC. It multiplies that price by three, saves the order as CREATED and returns the total. The customer has an order number, but stock is still unconfirmed."
+          },
+          {
+            "title": "Stock decides the outcome",
+            "body": "The product service reads the order from Kafka and checks the requested quantity. With only two items left, it leaves stock untouched and sends an OUT_OF_STOCK event. The order service marks the order as FAILED. With enough stock, it would move to PROCESSING."
+          },
+          {
+            "title": "What the caller has to handle",
+            "body": "A price lookup holds up checkout. A slow stock check leaves the order in CREATED. I added a lookup by order ID so the caller can check the outcome without submitting the order again."
+          }
+        ]
       },
       "fr": {
-        "description": "Services de gestion des produits et des commandes avec gRPC pour les appels synchrones et Kafka pour les événements asynchrones.",
+        "summary": "Calcule le prix d’une commande, puis vérifie si le stock permet de la livrer.",
+        "description": "Que se passe-t-il si un client commande trois articles alors qu’il n’en reste que deux ? J’ai créé deux services Spring Boot pour distinguer les réponses nécessaires dès la commande de celles qui peuvent attendre.",
         "details": [
-          "Quand le service de commande a besoin des détails d’un produit, il interroge le service produit via gRPC. La commande attend la réponse et dépend donc de la disponibilité du service produit.",
-          "Les changements de commande et de disponibilité transitent par Kafka. Chaque consommateur les traite à son rythme, au risque de voir un état périmé tant qu’un événement est en transit."
-        ],
-        "summary": "Des services de produits et de commandes qui communiquent via gRPC et Kafka."
+          {
+            "title": "Calculer le prix",
+            "body": "Le service de commande demande le prix unitaire au service produit via gRPC. Il le multiplie par trois, enregistre la commande avec le statut CREATED et renvoie le total. Le client a un numéro de commande, mais la disponibilité reste à confirmer."
+          },
+          {
+            "title": "Vérifier le stock",
+            "body": "Le service produit reçoit la commande via Kafka et vérifie la quantité demandée. Avec deux articles en stock, il laisse le stock intact et envoie un événement OUT_OF_STOCK. La commande passe à FAILED. Avec un stock suffisant, elle passerait à PROCESSING."
+          },
+          {
+            "title": "Suivre la commande",
+            "body": "Si le prix tarde à arriver, le client attend. Si la vérification du stock prend du temps, la commande reste au statut CREATED. J’ai ajouté une recherche par numéro pour consulter le résultat sans repasser commande."
+          }
+        ]
       },
       "de": {
-        "description": "Produkt- und Bestelldienste mit gRPC für synchrone Aufrufe und Kafka für asynchrone Ereignisse.",
+        "summary": "Berechnet den Bestellwert und prüft anschließend, ob der Vorrat ausreicht.",
+        "description": "Was passiert, wenn jemand drei Artikel bestellt und nur noch zwei auf Lager sind? Mit zwei Spring-Boot-Diensten habe ich untersucht, welche Antworten der Bestellvorgang sofort braucht und welche später eintreffen können.",
         "details": [
-          "Für Produktdetails fragt der Bestelldienst den Produktdienst über gRPC ab. Die Bestellung wartet auf die Antwort und hängt daher von der Erreichbarkeit des Produktdienstes ab.",
-          "Änderungen an Bestellungen und Verfügbarkeiten laufen als Ereignisse über Kafka. Empfänger verarbeiten diese unabhängig, können aber bis zum Eintreffen eines Ereignisses noch den alten Stand sehen."
-        ],
-        "summary": "Produkt- und Bestelldienste, die über gRPC und Kafka kommunizieren."
+          {
+            "title": "Zuerst der Preis",
+            "body": "Der Bestelldienst fragt den Stückpreis über gRPC beim Produktdienst ab. Er multipliziert ihn mit drei, speichert die Bestellung mit dem Status CREATED und gibt die Summe zurück. Die Bestellnummer steht fest, die Verfügbarkeit ist noch offen."
+          },
+          {
+            "title": "Dann der Bestand",
+            "body": "Der Produktdienst empfängt die Bestellung über Kafka und prüft die Menge. Bei zwei verfügbaren Artikeln bleibt der Bestand unverändert. Der Dienst meldet OUT_OF_STOCK und die Bestellung wechselt zu FAILED. Bei ausreichendem Bestand würde sie zu PROCESSING wechseln."
+          },
+          {
+            "title": "Den Status abfragen",
+            "body": "Eine langsame Preisabfrage verzögert die Bestellung. Dauert die Bestandsprüfung länger, bleibt die Bestellung auf CREATED. Über die Bestellnummer lässt sich der Status abfragen, ohne die Bestellung erneut aufzugeben."
+          }
+        ]
       }
     },
     "tags": [
@@ -123,7 +184,8 @@
       "gRPC",
       "Kafka"
     ],
-    "repository": "https://github.com/AbdoAnss/spring-boot-grpc-kafka-microservices"
+    "repository": "https://github.com/AbdoAnss/spring-boot-grpc-kafka-microservices",
+    "source": "main/order-service/src/main/java/com/example/orderservice/service/OrderService.java"
   },
   {
     "id": "public-tenders",
@@ -131,28 +193,58 @@
     "link": "/projects/public-tenders",
     "locales": {
       "en": {
-        "description": "Python pipeline that collects cleaning-services contract awards, extracts data from scanned PDFs with OCR, and exports bid data from SQLite to Excel.",
+        "summary": "Turns scanned Moroccan tender results into a spreadsheet of competing bids.",
+        "description": "How close was the winning bid to the reference price? For public cleaning contracts in Morocco, answering that question can mean digging through dozens of scanned notices.",
         "details": [
-          "I used Playwright to collect cleaning contract awards from Morocco’s public procurement portal. Some results only exist as scanned pages, so I convert those PDF pages to images and run Tesseract to recover the bid text.",
-          "SQLite keeps the extracted bids separate from the reporting step. I can regenerate an Excel workbook for price comparisons without opening each notice or repeating OCR."
-        ],
-        "summary": "A Python pipeline that extracts contract awards from scanned documents."
+          {
+            "title": "Reading the scans",
+            "body": "I use Playwright to collect award notices from Morocco’s public procurement portal. When a PDF has no usable text, the pipeline converts its pages to images and runs Tesseract to read the bids."
+          },
+          {
+            "title": "Comparing bids in Excel",
+            "body": "One sheet lists each contract, its winner and the percentage difference between the winning bid and the reference price. A second sheet lists the bidders, amounts and ranks. The contract reference ties the two together."
+          },
+          {
+            "title": "Updating the report",
+            "body": "I store the extracted records in SQLite. That lets me collect new awards incrementally or rebuild the workbook from saved data without downloading and reading the same scans again."
+          }
+        ]
       },
       "fr": {
-        "description": "Pipeline Python qui collecte les résultats des marchés de nettoyage, extrait les données des PDF numérisés par OCR et les exporte de SQLite vers Excel.",
+        "summary": "Extrait les offres des marchés publics marocains pour les comparer dans Excel.",
+        "description": "Quel écart sépare l’offre retenue du prix de référence ? Pour les marchés publics de nettoyage au Maroc, il faut parfois parcourir des dizaines de documents scannés pour le savoir.",
         "details": [
-          "Avec Playwright, je collecte les résultats des marchés de nettoyage sur le portail marocain des marchés publics. Pour les PDF numérisés, je convertis les pages en images et je récupère le texte des offres avec Tesseract.",
-          "SQLite sépare les offres extraites de la production du rapport. Je peux régénérer un classeur Excel pour comparer les prix sans rouvrir chaque avis ni relancer l’OCR."
-        ],
-        "summary": "Un pipeline Python qui extrait les résultats des appels d’offres à partir de documents numérisés."
+          {
+            "title": "Lire les documents scannés",
+            "body": "Avec Playwright, je collecte les avis d’attribution sur le portail marocain des marchés publics. Si un PDF ne contient pas de texte exploitable, le programme convertit ses pages en images et utilise Tesseract pour lire les offres."
+          },
+          {
+            "title": "Comparer les offres dans Excel",
+            "body": "Une feuille indique pour chaque marché le titulaire et l’écart en pourcentage entre l’offre retenue et le prix de référence. Une autre détaille les entreprises, leurs offres et leur classement. La référence du marché relie les deux feuilles."
+          },
+          {
+            "title": "Actualiser les résultats",
+            "body": "Je conserve les données extraites dans SQLite. Je peux ainsi ajouter les nouvelles attributions ou recréer le classeur sans télécharger et relire les mêmes documents."
+          }
+        ]
       },
       "de": {
-        "description": "Python-Pipeline, die Vergaben für Reinigungsleistungen erfasst, gescannte PDFs per OCR ausliest und Angebotsdaten aus SQLite nach Excel exportiert.",
+        "summary": "Überträgt Gebote aus marokkanischen Vergabedokumenten in eine Excel-Tabelle.",
+        "description": "Wie weit lag das erfolgreiche Gebot vom Referenzpreis entfernt? Bei öffentlichen Reinigungsaufträgen in Marokko muss man dafür mitunter Dutzende eingescannte Vergabedokumente durchsuchen.",
         "details": [
-          "Mit Playwright erfasse ich vergebene Reinigungsaufträge auf Marokkos Vergabeportal. Gescannte PDF-Seiten wandle ich in Bilder um und lese die Angebote mit Tesseract aus.",
-          "SQLite speichert die extrahierten Gebote unabhängig vom Bericht. So kann ich die Excel-Datei für Preisvergleiche neu erstellen, ohne alle Bekanntmachungen erneut zu laden oder die Texterkennung zu wiederholen."
-        ],
-        "summary": "Eine Python-Pipeline, die Auftragsvergaben aus gescannten Dokumenten extrahiert."
+          {
+            "title": "Scans auslesen",
+            "body": "Mit Playwright sammle ich Zuschlagsmeldungen vom marokkanischen Vergabeportal. Enthält eine PDF-Datei keinen verwertbaren Text, wandelt das Programm ihre Seiten in Bilder um und liest die Gebote mit Tesseract aus."
+          },
+          {
+            "title": "Gebote in Excel vergleichen",
+            "body": "Ein Tabellenblatt zeigt je Auftrag den Gewinner und die prozentuale Abweichung des erfolgreichen Gebots vom Referenzpreis. Ein zweites führt die Bieter, ihre Gebote und die Platzierungen auf. Die Vergabenummer verbindet beide Tabellen."
+          },
+          {
+            "title": "Den Bericht aktualisieren",
+            "body": "Ich speichere die Daten in SQLite. So kann ich neue Vergaben ergänzen oder die Excel-Datei neu erstellen, ohne dieselben Scans erneut herunterzuladen und auszulesen."
+          }
+        ]
       }
     },
     "tags": [
@@ -161,7 +253,8 @@
       "Tesseract",
       "SQLite"
     ],
-    "repository": "https://github.com/AbdoAnss/marchespublics-scraper"
+    "repository": "https://github.com/AbdoAnss/marchespublics-scraper",
+    "source": "main/export.py"
   },
   {
     "id": "aseds-store",
@@ -169,28 +262,58 @@
     "link": "/projects/aseds-store",
     "locales": {
       "en": {
-        "description": "E-commerce app with product search, a cart, checkout, and order management. Built with Next.js, Prisma, and PostgreSQL.",
+        "summary": "An online shop that keeps your cart intact if an order fails to save.",
+        "description": "Imagine checking out with three items. The database saves the first two, then fails on the third. What should you see when you return to the shop?",
         "details": [
-          "Shoppers can filter the catalog, search for a product and add it to a cart. Checkout turns that selection into an order that staff can review in the admin panel.",
-          "NextAuth handles sign-in. I use Prisma to read and write product and order data in PostgreSQL, so the storefront and the admin panel work from the same catalog."
-        ],
-        "summary": "An online storefront with search, checkout and order management."
+          {
+            "title": "Before checkout",
+            "body": "Shoppers can search the catalog, adjust quantities and see how shipping and tax affect the total. If a delivery address or payment method is missing, checkout takes them straight to the step they need to finish."
+          },
+          {
+            "title": "Keeping the cart intact",
+            "body": "I wrapped three operations in a single database transaction with Prisma. It creates the order, copies each item with its price and quantity, then clears the cart. If that third item fails to save, PostgreSQL undoes the entire transaction. All three items are still in the cart, ready for another try."
+          },
+          {
+            "title": "When payment arrives",
+            "body": "Stock can change while someone is checking out. When recording a payment, I check each item again. The stock counts and the order’s paid status update together, so a missing item can’t leave the other quantities half updated."
+          }
+        ]
       },
       "fr": {
-        "description": "Boutique en ligne avec recherche de produits, panier, paiement et gestion des commandes. Développée avec Next.js, Prisma et PostgreSQL.",
+        "summary": "Une boutique qui préserve le panier si la commande ne peut pas être enregistrée.",
+        "description": "Vous validez un panier de trois articles. La base de données enregistre les deux premiers, puis échoue au troisième. Que devriez-vous retrouver en revenant sur la boutique ?",
         "details": [
-          "Les clients peuvent filtrer le catalogue, rechercher un produit et l’ajouter au panier. La validation du panier crée une commande visible dans l’espace d’administration.",
-          "NextAuth gère la connexion. Avec Prisma, je lis et modifie les produits et commandes dans PostgreSQL. La boutique et l’administration partagent ainsi le même catalogue."
-        ],
-        "summary": "Une boutique en ligne avec recherche, paiement et gestion des commandes."
+          {
+            "title": "Avant la commande",
+            "body": "On peut rechercher un produit, modifier les quantités et voir le total avec les taxes et les frais de livraison. S’il manque une adresse ou un moyen de paiement, la boutique renvoie directement à l’étape à compléter."
+          },
+          {
+            "title": "Garder le panier intact",
+            "body": "Avec Prisma, j’ai regroupé trois opérations dans une seule transaction. Je crée la commande, je copie chaque article avec son prix et sa quantité, puis je vide le panier. Si l’enregistrement du troisième article échoue, PostgreSQL annule toute la transaction. Les trois articles restent dans le panier pour un nouvel essai."
+          },
+          {
+            "title": "Enregistrer le paiement",
+            "body": "Le stock peut changer pendant la commande. Je vérifie donc à nouveau les quantités au moment d’enregistrer le paiement. La mise à jour du stock et le passage de la commande au statut payé se font ensemble. Si un article manque, le stock des autres reste intact."
+          }
+        ]
       },
       "de": {
-        "description": "Onlineshop mit Produktsuche, Warenkorb, Checkout und Bestellverwaltung. Entwickelt mit Next.js, Prisma und PostgreSQL.",
+        "summary": "Ein Onlineshop, der bei einem Speicherfehler den Warenkorb erhält.",
+        "description": "Sie bestellen drei Artikel. Die Datenbank speichert die ersten beiden, beim dritten tritt ein Fehler auf. Was sollte beim nächsten Besuch im Warenkorb liegen?",
         "details": [
-          "Kunden filtern den Katalog, suchen Produkte und legen sie in den Warenkorb. Beim Abschluss entsteht eine Bestellung, die das Team im Verwaltungsbereich einsehen kann.",
-          "NextAuth übernimmt die Anmeldung. Über Prisma lese und schreibe ich Produkt- und Bestelldaten in PostgreSQL. Shop und Verwaltung greifen so auf denselben Katalog zu."
-        ],
-        "summary": "Ein Onlineshop mit Suche, Kasse und Bestellverwaltung."
+          {
+            "title": "Vor der Bestellung",
+            "body": "Im Shop lassen sich Produkte suchen, Mengen ändern und die Gesamtkosten inklusive Versand und Steuern einsehen. Fehlt die Lieferadresse oder die Zahlungsart, führt der Shop direkt zum entsprechenden Schritt."
+          },
+          {
+            "title": "Der Warenkorb bleibt erhalten",
+            "body": "Mit Prisma habe ich drei Schritte in einer Transaktion zusammengefasst. Zuerst wird die Bestellung angelegt, dann werden die Artikel mit Preis und Menge kopiert und zum Schluss wird der Warenkorb geleert. Scheitert das Speichern des dritten Artikels, macht PostgreSQL alles rückgängig. Alle drei Artikel liegen beim nächsten Versuch noch im Warenkorb."
+          },
+          {
+            "title": "Die Zahlung verbuchen",
+            "body": "Während des Bestellvorgangs kann sich der Bestand ändern. Beim Verbuchen einer Zahlung prüfe ich deshalb die Mengen erneut. Der Lagerbestand und der Zahlungsstatus werden gemeinsam aktualisiert. Fehlt ein Artikel, bleiben die Bestände der anderen unverändert."
+          }
+        ]
       }
     },
     "tags": [
@@ -198,7 +321,8 @@
       "Prisma",
       "PostgreSQL"
     ],
-    "repository": "https://github.com/AbdoAnss/next-prisma-store"
+    "repository": "https://github.com/AbdoAnss/next-prisma-store",
+    "source": "main/lib/actions/order.actions.ts"
   },
   {
     "id": "portfolio",
@@ -206,28 +330,58 @@
     "link": "/projects/portfolio",
     "locales": {
       "en": {
-        "description": "Personal developer website and engineering blog built with Next.js and Tailwind CSS.",
+        "summary": "A portfolio in three languages, with a pixel-art Paris and a Markdown blog.",
+        "description": "Try switching to dark mode. The lights come on across Paris. Now switch to French and you’ll still be reading about this project. Both interactions work on a site served entirely from static files.",
         "details": [
-          "I keep project descriptions in one dataset with English, French and German text. Next.js uses the same project ID to build the homepage links and the localized detail pages.",
-          "At build time, Markdown posts become HTML with highlighted code and typeset equations. GitHub Pages serves the static files, and the FPL dashboard runs in the browser."
-        ],
-        "summary": "This portfolio and blog, built with Next.js and Tailwind CSS."
+          {
+            "title": "Keeping your place",
+            "body": "I gave each project a shared identifier and wrote its story in English, French and German. The globe in the header switches to the same project in another language. For articles available only in English, it takes you to the translated writing index."
+          },
+          {
+            "title": "From Markdown to a published article",
+            "body": "I write posts in Markdown, including code samples and equations. At build time, Marked converts the text to HTML, Shiki highlights the code for both themes and KaTeX typesets the maths. Readers get the formatted article as soon as the page loads."
+          },
+          {
+            "title": "A static site you can play with",
+            "body": "Next.js exports the pages for GitHub Pages. Small interactive components handle the parts you can play with, from the cat beside the clock to the player rankings in the Fantasy Premier League demo."
+          }
+        ]
       },
       "fr": {
-        "description": "Site web personnel et blog technique d'ingénierie logicielle avec Next.js et Tailwind CSS.",
+        "summary": "Mon portfolio en trois langues, avec Paris en pixel art et un blog en Markdown.",
+        "description": "Passez en mode sombre et les lumières de Paris s’allument. Choisissez ensuite l’allemand et vous resterez sur la page de ce projet. Tout cela fonctionne sur un site composé de fichiers statiques.",
         "details": [
-          "Les descriptions en anglais, français et allemand partagent un même fichier. Next.js utilise l’identifiant du projet pour générer les liens de l’accueil et les pages détaillées dans chaque langue.",
-          "À la compilation, les articles Markdown deviennent des pages HTML avec coloration du code et rendu des équations. GitHub Pages sert les fichiers statiques et le tableau de bord FPL fonctionne dans le navigateur."
-        ],
-        "summary": "Ce portfolio et son blog, développés avec Next.js et Tailwind CSS."
+          {
+            "title": "Garder le fil",
+            "body": "Chaque projet a un identifiant commun à ses versions française, anglaise et allemande. Le globe en haut de la page permet de passer de l’une à l’autre. Pour un article disponible uniquement en anglais, il renvoie à la liste des articles dans la langue choisie."
+          },
+          {
+            "title": "Du Markdown à la publication",
+            "body": "J’écris mes articles en Markdown, exemples de code et équations compris. Lors de la génération du site, Marked convertit le texte en HTML, Shiki colore le code pour les deux thèmes et KaTeX met les formules en page. Le texte arrive déjà mis en forme dans le navigateur."
+          },
+          {
+            "title": "Un site statique à explorer",
+            "body": "Next.js génère les pages que je publie sur GitHub Pages. De petits composants interactifs animent le chat près de l’horloge et permettent de modifier le classement des joueurs dans la démo Fantasy Premier League."
+          }
+        ]
       },
       "de": {
-        "description": "Persönliche Entwickler-Website und Blog, erstellt mit Next.js und Tailwind CSS.",
+        "summary": "Mein dreisprachiges Portfolio mit Paris in Pixelgrafik und einem Markdown-Blog.",
+        "description": "Wechseln Sie in den dunklen Modus und in Paris gehen die Lichter an. Wählen Sie anschließend Französisch und Sie bleiben auf dieser Projektseite. Dafür reichen statische Dateien aus.",
         "details": [
-          "Ich pflege die englischen, französischen und deutschen Projekttexte in einer Datei. Next.js erzeugt aus derselben Projekt-ID die Links der Startseite und die Detailseiten in jeder Sprache.",
-          "Beim Build entstehen aus Markdown HTML-Seiten mit hervorgehobenem Code und gesetzten Formeln. GitHub Pages liefert die statischen Dateien aus. Das FPL-Dashboard läuft im Browser."
-        ],
-        "summary": "Dieses Portfolio und Blog mit Next.js und Tailwind CSS."
+          {
+            "title": "Auf derselben Seite bleiben",
+            "body": "Für jedes Projekt verwende ich eine gemeinsame Kennung für die englische, französische und deutsche Fassung. Über den Globus in der Kopfzeile lässt sich direkt zwischen den Fassungen wechseln. Bei rein englischen Artikeln führt der Sprachwechsel zur Artikelübersicht in der gewählten Sprache."
+          },
+          {
+            "title": "Vom Markdown zum fertigen Artikel",
+            "body": "Ich schreibe die Beiträge samt Codebeispielen und Gleichungen in Markdown. Beim Erstellen der Website wandelt Marked den Text in HTML um, Shiki hebt den Code für beide Farbmodi hervor und KaTeX setzt die Formeln. Der Browser erhält den fertig formatierten Artikel."
+          },
+          {
+            "title": "Eine statische Seite zum Ausprobieren",
+            "body": "Next.js exportiert die Seiten für GitHub Pages. Kleine interaktive Komponenten lassen die Katze neben der Uhr auf Klicks reagieren und ermöglichen es, in der Fantasy-Premier-League-Demo die Spielerrangliste neu zu sortieren."
+          }
+        ]
       }
     },
     "tags": [
@@ -237,6 +391,7 @@
     ],
     "repository": "https://github.com/AbdoAnss/abdoanss.github.io",
     "status": "Active",
-    "statusVariant": "emerald"
+    "statusVariant": "emerald",
+    "source": "main/src/lib/markdown.ts"
   }
 ]

@@ -1,7 +1,6 @@
 {
   "nav": {
     "posts": "Beiträge",
-    "projects": "Projekte",
     "theme_toggle": "Farbschema wechseln",
     "language": "Sprache",
     "back_home": "Zurück zur Startseite",
@@ -66,8 +65,7 @@
   },
   "projects": {
     "title": "Projekte",
-    "source": "Quellcode",
-    "how": "Funktionsweise",
+    "source": "Zum Repository",
     "selected": "Projektauswahl",
     "all": "Alle",
     "less": "Weniger"

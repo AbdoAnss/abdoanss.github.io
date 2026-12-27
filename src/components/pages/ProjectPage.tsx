@@ -1,12 +1,12 @@
-import { PageTitle } from '@/components/layout/PageTitle'
-import { SectionHeaderTitle } from '@/components/layout/SectionHeader'
-import { notFound } from 'next/navigation'
+import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowLeft, FiGithub } from 'react-icons/fi'
+import { notFound } from 'next/navigation'
+import { FiArrowLeft, FiArrowUpRight, FiCode, FiGithub } from 'react-icons/fi'
 import { Container } from '@/components/layout/Container'
-import { buttonVariants } from '@/components/ui/Button'
+import { PageTitle } from '@/components/layout/PageTitle'
 import projects from '@/data/projects.json'
 import { getDictionary, getLocalizedPath, type Locale } from '@/lib/i18n'
+import { Technology } from './home/Technology'
 
 export const caseStudies = projects.filter((p) => p.repository)
 
@@ -27,31 +27,48 @@ export function ProjectPage({ slug, locale }: { slug: string; locale: Locale }) 
   const project = getProject(slug)
   const content = project.locales[locale]
   const dict = getDictionary(locale).projects
+
   return (
-    <Container>
-      <Link
-        className="inline-flex items-center gap-2 hover:text-primary"
-        href={getLocalizedPath('/', locale) + '#projects'}
-      >
-        <FiArrowLeft />
+    <Container lang={locale}>
+      <Link className="text-action" href={getLocalizedPath('/', locale) + '#projects'}>
+        <FiArrowLeft aria-hidden />
         {dict.title}
       </Link>
-      <article className="mt-8 space-y-4 text-base leading-relaxed">
-        <p className="font-mono text-xs">{project.tags.join(' · ')}</p>
-        <PageTitle>
-          {project.name}
-        </PageTitle>
-        <p className="text-foreground">{content.description}</p>
-        <SectionHeaderTitle className="border-t pt-6">
-          {dict.how}
-        </SectionHeaderTitle>
-        {content.details?.map((text) => (
-          <p key={text}>{text}</p>
+      <article className="mt-7 max-w-[68ch] space-y-7">
+        <header>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Image src={`/art/${project.id}.webp`} width={52} height={52} alt="" className="size-11 shrink-0 sm:size-13" />
+            <PageTitle className="pt-1">{project.name}</PageTitle>
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {project.tags.map((tag) => (
+              <li key={tag}><Technology name={tag} /></li>
+            ))}
+          </ul>
+          <p className="mt-5 border-t pt-6 text-[1.0625rem] leading-relaxed text-pretty text-foreground">
+            {content.description}
+          </p>
+        </header>
+        {content.details?.map(({ title, body }) => (
+          <section key={title}>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-pretty text-foreground">{title}</h2>
+            <p className="mt-1.5 leading-relaxed text-pretty">{body}</p>
+          </section>
         ))}
-        <a className={buttonVariants()} href={project.repository}>
-          <FiGithub />
-          {dict.source}
-        </a>
+        <footer className="flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-foreground">
+          <a className="text-action" href={project.repository}>
+            <FiGithub aria-hidden />
+            {dict.source}
+            <FiArrowUpRight aria-hidden />
+          </a>
+          {project.source && (
+            <a className="text-action font-mono text-xs" href={`${project.repository}/blob/${project.source}`}>
+              <FiCode aria-hidden />
+              {project.source.split('/').pop()}
+              <FiArrowUpRight aria-hidden />
+            </a>
+          )}
+        </footer>
       </article>
     </Container>
   )

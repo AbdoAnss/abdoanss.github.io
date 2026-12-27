@@ -36,7 +36,6 @@ export function Header() {
         </div>
         <div className="flex items-center gap-1.5 sm:gap-3">
           <nav className="flex items-center gap-2 text-foreground min-[355px]:gap-3 sm:gap-5 max-xs:[&>a]:text-xs">
-            <Link className="text-action max-[410px]:hidden" href={home + '#projects'}>{nav.projects}</Link>
             <Link className="text-action" href={getLocalizedPath('/lab', locale)}
               aria-current={pathname.endsWith('/lab') ? 'page' : undefined}>{nav.lab}</Link>
             <Link
@@ -49,8 +48,8 @@ export function Header() {
             <Link className="text-action hidden sm:inline-flex" href={home + '#contact'}>{nav.contact}</Link>
           </nav>
           <span aria-hidden className="mx-1 hidden h-4 w-px bg-border min-[355px]:block" />
-          <HeaderLanguageSwitcher locale={locale} />
           <div className="flex items-center">
+            <HeaderLanguageSwitcher locale={locale} />
             <SoundToggle label={nav.sound} />
             <HeaderThemeToggle aria-label={nav.theme_toggle} />
           </div>

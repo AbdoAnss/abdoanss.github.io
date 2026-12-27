@@ -1,7 +1,6 @@
 {
   "nav": {
     "posts": "Writing",
-    "projects": "Projects",
     "theme_toggle": "Toggle theme",
     "language": "Language",
     "back_home": "Back to home",
@@ -66,8 +65,7 @@
   },
   "projects": {
     "title": "Projects",
-    "source": "View source",
-    "how": "How it works",
+    "source": "View repository",
     "selected": "Selected projects",
     "all": "View all",
     "less": "Show less"

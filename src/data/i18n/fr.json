@@ -1,7 +1,6 @@
 {
   "nav": {
     "posts": "Articles",
-    "projects": "Projets",
     "theme_toggle": "Changer de thème",
     "language": "Langue",
     "back_home": "Retour à l'accueil",
@@ -66,8 +65,7 @@
   },
   "projects": {
     "title": "Projets",
-    "source": "Code source",
-    "how": "Fonctionnement",
+    "source": "Voir le dépôt",
     "selected": "Projets choisis",
     "all": "Tout voir",
     "less": "Réduire"
