@@ -1,5 +1,7 @@
 'use client'
 
+import { playSound } from '@/lib/sounds'
+
 import { useTheme } from 'next-themes'
 import { useState, useEffect } from 'react'
 import { Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons'
@@ -20,6 +22,7 @@ export function HeaderThemeToggle({ className, ...props }: ComponentProps<typeof
   }, [])
 
   function toggleTheme() {
+    playSound()
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
   }
 
@@ -63,7 +66,7 @@ export function HeaderThemeToggle({ className, ...props }: ComponentProps<typeof
         }
       />
       <TooltipContent>
-        Toggle theme <Kbd>T</Kbd>
+        {props['aria-label']} <Kbd>T</Kbd>
       </TooltipContent>
     </Tooltip>
   )

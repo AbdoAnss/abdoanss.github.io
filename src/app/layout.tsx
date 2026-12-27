@@ -1,6 +1,6 @@
 import '@/app/global.css'
 
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Newsreader } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import { Footer } from '@/components/layout/footer/Footer'
 import { Header } from '@/components/layout/header/Header'
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     description: siteMetadata.description,
     url: 'https://abdoanss.github.io',
     siteName: siteMetadata.title,
+    images: ['/art/paris-day.webp'],
     type: 'website',
   },
   twitter: {
@@ -28,6 +29,11 @@ export const metadata: Metadata = {
     description: siteMetadata.description,
   },
 }
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  variable: '--font-newsreader',
+})
 
 const geistSans = Geist({
   subsets: ['latin'],
@@ -41,7 +47,7 @@ const geistMono = Geist_Mono({
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={`${geistSans.variable} ${geistMono.variable}`} lang="en" suppressHydrationWarning>
+    <html className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable}`} lang="en" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -86,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           <TooltipProvider>
             <Header />
-            <main className="flex-1 pt-8 pb-14 sm:pt-12 sm:pb-20">{children}</main>
+            <main id="main" className="flex-1 pb-14 sm:pb-20">{children}</main>
             <Footer />
           </TooltipProvider>
         </ThemeProvider>

@@ -1,12 +1,4 @@
-import { Container } from '@/components/layout/Container'
-import { HomeContact } from '@/components/pages/home/HomeContact'
-import { HomeEducation } from '@/components/pages/home/HomeEducation'
-import { HomeExperience } from '@/components/pages/home/HomeExperience'
-import { HomeHero } from '@/components/pages/home/HomeHero'
-import { HomePosts } from '@/components/pages/home/HomePosts'
-import { HomeProjects } from '@/components/pages/home/HomeProjects'
-import { HomeSocials } from '@/components/pages/home/HomeSocials'
-import { HomeTechStack } from '@/components/pages/home/HomeTechStack'
+import { Home } from '@/components/pages/home/Home'
 import links from '@/data/links.json'
 import siteMetadata from '@/data/metadata.json'
 import type { Metadata } from 'next'
@@ -52,16 +44,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageSchema) }}
       />
 
-      <Container className="space-y-12">
-        <HomeHero />
-        <HomeTechStack />
-        <HomeExperience />
-        <HomeEducation />
-        <HomeProjects />
-        <HomePosts />
-        <HomeSocials />
-        <HomeContact />
-      </Container>
+      <Home />
     </>
   )
 }

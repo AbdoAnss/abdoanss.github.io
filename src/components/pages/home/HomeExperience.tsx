@@ -1,184 +1,63 @@
-'use client'
-
-import { useState } from 'react'
-import {
-  SiSpringboot,
-  SiPython,
-  SiCelery,
-  SiRedis,
-  SiDjango,
-  SiPandas,
-  SiJenkins,
-  SiPydantic,
-  SiSap,
-  SiPostgresql,
-} from 'react-icons/si'
-import { FaJava } from 'react-icons/fa6'
-import {
-  SectionHeader,
-  SectionHeaderText,
-  SectionHeaderTitle,
-} from '@/components/layout/SectionHeader'
-import { Card, CardTitle } from '@/components/ui/Card'
-import { AccordionFace } from '@/components/ui/AccordionFace'
+import Image from 'next/image'
+import { FiChevronDown } from 'react-icons/fi'
 import experiences from '@/data/experiences.json'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import type { HTMLAttributes, ReactNode } from 'react'
+import { Technology } from './Technology'
 
-export interface HomeExperienceProps extends HTMLAttributes<HTMLElement> {
-  locale?: Locale
-}
+const previewCount = 4
 
-const skillIcons: Record<string, ReactNode> = {
-  Java: <FaJava className="size-3 text-[#ED8B00]" />,
-  'Spring Boot': <SiSpringboot className="size-3 text-[#6DB33F]" />,
-  Python: <SiPython className="size-3 text-[#3776AB]" />,
-  Redis: <SiRedis className="size-3 text-[#FF4438]" />,
-  'SAP BTP': <SiSap className="size-3 text-[#008FD3]" />,
-  'S/4HANA': <SiSap className="size-3 text-[#008FD3]" />,
-  PostgreSQL: <SiPostgresql className="size-3 text-[#4169E1]" />,
-  'Pydantic AI': <SiPydantic className="size-3 text-[#E92063]" />,
-  Jenkins: <SiJenkins className="size-3 text-[#D24939]" />,
-  Django: <SiDjango className="size-3 text-[#092E20] dark:text-[#44B78B]" />,
-  Celery: <SiCelery className="size-3 text-[#37814A]" />,
-  Pandas: <SiPandas className="size-3 text-[#150458] dark:text-[#E70488]" />,
-}
-
-export function HomeExperience({ locale = 'en', ...props }: HomeExperienceProps) {
-  const dict = getDictionary(locale)
-  const [expandedId, setExpandedId] = useState<string | null>(null)
-
-  const toggleAccordion = (id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id))
-  }
+export function HomeExperience({ locale }: { locale: Locale }) {
+  const labels = getDictionary(locale).experience
 
   return (
-    <section {...props}>
-      <SectionHeader>
-        <SectionHeaderTitle>{dict.experience.title}</SectionHeaderTitle>
-        <SectionHeaderText>{dict.experience.subtitle}</SectionHeaderText>
-      </SectionHeader>
-
-      <div className="space-y-4">
+    <section id="experience">
+      <h2 className="section-title mb-2">{labels.title}</h2>
+      <ol className="divide-y border-y">
         {experiences.map((exp) => {
-          const loc = exp.locales[locale]
-          const isExpanded = expandedId === exp.id
-
+          const role = exp.locales[locale]
+          const remaining = exp.skills.length - previewCount
           return (
-            <Card
-              key={exp.id}
-              role="button"
-              tabIndex={0}
-              aria-expanded={isExpanded}
-              onClick={() => toggleAccordion(exp.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  toggleAccordion(exp.id)
-                }
-              }}
-              className={cn(
-                'group/card p-5 sm:p-6 transition-all duration-200 cursor-pointer select-none',
-                'hover:border-foreground/30 hover:bg-muted/15 active:scale-[0.995]',
-                isExpanded && 'border-primary/50 bg-muted/10 shadow-xs'
-              )}
-            >
-              <div className="flex items-start gap-4">
-                {/* Logo Column */}
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 p-2 overflow-hidden shadow-2xs">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={exp.logo}
-                    alt={exp.company}
-                    className={cn(
-                      'size-full object-contain',
-                      exp.id === 'ciems' && 'dark:brightness-0 dark:invert'
-                    )}
-                  />
-                </div>
-
-                {/* Content Column */}
-                <div className="flex-1 min-w-0 space-y-2">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                    <div className="flex items-center gap-2">
-                      <CardTitle className="text-base font-semibold text-foreground group-hover/card:text-primary transition-colors">
-                        {loc.title}
-                      </CardTitle>
-                      <AccordionFace isOpen={isExpanded} />
-                    </div>
-
-                    <time className="font-mono text-xs text-muted-foreground shrink-0">
-                      {loc.period}
-                    </time>
-                  </div>
-
-                  <p className="text-xs font-medium text-foreground/80">
-                    {exp.company} &bull; <span className="text-muted-foreground">{loc.location}</span>
-                  </p>
-
-                  <p className="text-sm leading-relaxed text-muted-foreground text-pretty pt-0.5">
-                    {loc.description}
-                  </p>
-
-                  {/* Collapsed Preview: subtle tags with "+ N more", hidden when expanded */}
-                  {!isExpanded && exp.skills && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      {exp.skills.slice(0, 4).map((skill) => (
-                        <span
-                          key={skill}
-                          className="inline-flex items-center gap-1 rounded-sm bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground border border-border/60"
-                        >
-                          {skillIcons[skill] && <span className="shrink-0">{skillIcons[skill]}</span>}
-                          <span>{skill}</span>
+            <li key={exp.id} className="py-6">
+              <details className="group">
+                <summary className="grid cursor-pointer list-none items-start gap-x-6 gap-y-3 rounded-lg sm:grid-cols-[11rem_1fr] [&::-webkit-details-marker]:hidden">
+                  <Image src={exp.art} alt="" width={480} height={237}
+                    className="aspect-[2] w-full rounded-lg object-cover sm:mt-1 sm:aspect-[3/2]" />
+                  <span>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-2">
+                        <span>
+                          <strong className="text-[1.0625rem] font-semibold tracking-tight text-foreground">{exp.company}</strong>
+                          <span className="ml-2 text-sm">{role.location}</span>
+                        </span>
+                        <span className="font-mono text-xs">{role.period}</span>
+                      </span>
+                      <span className="relative grid size-8 shrink-0 place-items-center rounded-full border text-foreground transition-colors group-open:bg-primary/5 group-open:text-primary group-hover:border-primary/50 group-hover:text-primary">
+                        <span aria-hidden className="absolute -inset-px rounded-full border-2 border-transparent border-t-primary motion-safe:transition-transform motion-safe:duration-500 group-open:rotate-[540deg]" />
+                        <FiChevronDown aria-hidden className="size-4 motion-safe:transition-transform group-open:rotate-180" />
+                        <span className="sr-only group-open:hidden">{labels.more}</span>
+                        <span className="sr-only hidden group-open:block">{labels.less}</span>
+                      </span>
+                    </span>
+                    <span className="block font-medium text-foreground">{role.title}</span>
+                    <span className="mt-2 block text-sm leading-relaxed text-pretty">{role.description}</span>
+                    <span className="mt-3 flex flex-wrap gap-1.5 text-xs">
+                      {exp.skills.map((skill, index) => (
+                        <span key={skill} className={`rounded-md border bg-card px-2 py-1 ${index < previewCount ? 'flex' : 'hidden group-open:flex'}`}>
+                          <Technology name={skill} />
                         </span>
                       ))}
-                      {exp.skills.length > 4 && (
-                        <span className="font-mono text-[11px] text-muted-foreground/70">
-                          +{exp.skills.length - 4}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Expanded Accordion Section */}
-                  {isExpanded && (
-                    <div className="-ml-15 sm:ml-0 pt-3 border-t border-border/60 mt-3 space-y-3.5 motion-safe:animate-[reveal_180ms_ease-out]">
-                      {loc.highlights && loc.highlights.length > 0 && (
-                        <ul className="space-y-2 text-sm text-foreground/85 leading-relaxed">
-                          {loc.highlights.map((highlight, idx) => (
-                            <li key={idx} className="flex items-start gap-2">
-                              <span className="text-primary select-none">•</span>
-                              <span>{highlight}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      {/* Full Styled Tech Stack in Expanded View */}
-                      {exp.skills && (
-                        <div className="pt-1.5 border-t border-border/30">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {exp.skills.map((skill) => (
-                              <span
-                                key={skill}
-                                className="inline-flex items-center gap-1.5 rounded-sm border border-border/60 bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-foreground/90 transition-colors hover:border-foreground/30 hover:bg-muted"
-                              >
-                                {skillIcons[skill] && <span className="shrink-0">{skillIcons[skill]}</span>}
-                                <span>{skill}</span>
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </Card>
+                      {remaining > 0 && <span className="self-center px-1 font-mono group-open:hidden">+{remaining}</span>}
+                    </span>
+                  </span>
+                </summary>
+                <ul className="mt-4 list-disc space-y-2 border-t pt-4 pl-4 text-sm leading-relaxed motion-safe:animate-[reveal_180ms_ease-out] sm:ml-50">
+                  {role.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                </ul>
+              </details>
+            </li>
           )
         })}
-      </div>
+      </ol>
     </section>
   )
 }

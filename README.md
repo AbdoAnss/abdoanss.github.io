@@ -4,7 +4,7 @@ Source code for [abdoanss.github.io](https://abdoanss.github.io/), the personal 
 
 ## Architecture
 
-The website is designed as a zero-runtime static application. Dynamic elements, syntax highlighting, and localized routes are resolved entirely at build time, eliminating cold starts and database overhead while ensuring deterministic edge delivery.
+Next.js exports the portfolio, Lab and blog as static files in English, French and German. Interactive controls run in the browser. Individual articles are available in their original language.
 
 ```mermaid
 graph TD
@@ -41,16 +41,16 @@ graph TD
 - **Zero Client Overhead Highlighting:** Code blocks are tokenized at build time via Shiki into CSS variables (`--shiki-light`, `--shiki-dark`), enabling instant dark/light switching without client-side highlighting libraries.
 - **Pre-rendered Math:** Mathematical formulas are parsed into semantic MathML and HTML via KaTeX during build time.
 - **Type-safe Internationalization:** Route-level multilingual dispatch (`/`, `/fr`, `/de`) with strict TypeScript dictionary validation.
-- **Static Export Pipeline:** Compiles 14 static pages in under 2 seconds using Next.js 16 with Turbopack.
+- **Static Export Pipeline:** GitHub Actions builds and publishes the static export on pushes to main.
 
 ## Stack
 
 - **Framework:** Next.js 16 (App Router, static HTML export)
 - **Styling:** Tailwind CSS v4 (OKLCH color space)
-- **Typography:** Geist Mono
+- **Typography:** Newsreader, Geist and Geist Mono
 - **Syntax Highlighting:** Shiki
 - **Math Engine:** KaTeX
-- **Icons:** HugeIcons
+- **Icons:** React Icons and HugeIcons
 - **Deployment:** GitHub Pages via GitHub Actions
 
 ## Development
@@ -65,3 +65,9 @@ Build static export to `./out`:
 ```bash
 npm run build
 ```
+
+## Adding a tool or demo
+
+Add an entry to [src/data/lab.json](src/data/lab.json) in the order it should appear on `/lab`. Only `title`, `href` and `description` are required. Use an absolute HTTPS URL for an external site or a root-relative path for a local page. The copy button uses the same URL.
+
+Optional `fr` and `de` descriptions fall back to English. Set `localized` to `true` only for Next.js routes that have French and German versions. Set `icon` to a WebP filename in `public/art` without the extension, or omit it for the computer icon.

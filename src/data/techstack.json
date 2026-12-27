@@ -1,16 +1,10 @@
-[
-  { "name": "Go", "color": "#00add8" },
-  { "name": "Java", "color": "#f89820" },
-  { "name": "Spring Boot", "color": "#6db33f" },
-  { "name": "Python", "color": "#3776ab" },
-  { "name": "Celery", "color": "#37814a" },
-  { "name": "Postgres", "color": "#336791" },
-  { "name": "Redis", "color": "#dc382d" },
-  { "name": "Node", "color": "#5fa04e" },
-  { "name": "TypeScript", "color": "#3178c6" },
-  { "name": "Docker", "color": "#2496ed" },
-  { "name": "Next.js", "color": "currentColor" },
-  { "name": "React", "color": "#61dafb" },
-  { "name": "Tailwind", "color": "#06b6d4" },
-  { "name": "Linux", "color": "#fcc624" }
-]
+{
+  "backend": ["Go", "Java", "Python", "Spring Boot", "Django", "FastAPI", "Node.js", "REST", "gRPC"],
+  "data": ["Airflow", "PySpark", "Delta Lake", "dbt", "Databricks", "Pandas", "Kafka"],
+  "storage": ["PostgreSQL", "Redis", "Neo4j", "SQLite", "Prisma"],
+  "ai": ["Pydantic AI", "MCP", "Joule", "SAP BTP", "S/4HANA"],
+  "automation": ["Celery", "Playwright", "Tesseract"],
+  "visualization": ["Panel", "Bokeh", "React Flow"],
+  "web": ["TypeScript", "Next.js", "React", "Tailwind CSS", "NextAuth"],
+  "delivery": ["Docker", "Linux", "Git", "GitHub Actions", "Jenkins"]
+}

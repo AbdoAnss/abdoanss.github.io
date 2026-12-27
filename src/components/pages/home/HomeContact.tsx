@@ -1,36 +1,19 @@
-import { SectionHeader, SectionHeaderTitle } from '@/components/layout/SectionHeader'
-import { TextLink } from '@/components/ui/TextLink'
-import links from '@/data/links.json'
+import { FiArrowUpRight } from 'react-icons/fi'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import type { HTMLAttributes } from 'react'
+import links from '@/data/links.json'
+import { email } from './HomeSocials'
 
-export interface HomeContactProps extends HTMLAttributes<HTMLElement> {
-  locale?: Locale
-}
-
-export function HomeContact({ locale = 'en', ...props }: HomeContactProps) {
-  const dict = getDictionary(locale)
-
+export function HomeContact({ locale }: { locale: Locale }) {
+  const { contact } = getDictionary(locale)
   return (
-    <section id="contact" className="scroll-mt-24" {...props}>
-      <SectionHeader>
-        <SectionHeaderTitle>{dict.contact.title}</SectionHeaderTitle>
-      </SectionHeader>
-
-      <div className="space-y-2 text-sm leading-relaxed text-muted-foreground text-pretty">
-        <p>
-          {dict.contact.text_prefix}{' '}
-          <span className="font-mono text-foreground">
-            {links.email}
-          </span>
-        </p>
-        <p>
-          {dict.contact.or_connect}{' '}
-          <TextLink href={links.social.linkedin} target="_blank" rel="noreferrer" className="text-foreground">
-            LinkedIn
-          </TextLink>
-        </p>
-      </div>
+    <section id="contact">
+      <h2 className="section-title mb-3">{contact.title}</h2>
+      <a className="text-action mr-5 text-foreground" href={'mailto:' + email}>
+        {email} <FiArrowUpRight aria-hidden />
+      </a>
+      <a className="text-action" href={links.social.linkedin}>
+        LinkedIn <FiArrowUpRight aria-hidden />
+      </a>
     </section>
   )
 }

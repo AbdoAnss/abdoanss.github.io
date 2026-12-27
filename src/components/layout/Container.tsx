@@ -11,7 +11,7 @@ export function Container({ className, variant = 'default', children, ...props }
     <div
       className={cn(
         'mx-auto w-full px-4 sm:px-8',
-        variant === 'default' && 'max-w-176', // 44rem = 704px like hudovich.com
+        variant === 'default' && 'max-w-[51rem]',
         variant === 'wide' && 'max-w-7xl',
         className
       )}

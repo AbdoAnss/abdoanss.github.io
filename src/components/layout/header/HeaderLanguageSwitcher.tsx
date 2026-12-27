@@ -1,56 +1,50 @@
 'use client'
 
+import { Menu } from '@base-ui/react/menu'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { type Locale, getLocalizedPath } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
+import { FiCheck, FiChevronDown, FiGlobe } from 'react-icons/fi'
+import { getDictionary, getLocalizedPath, locales, type Locale } from '@/lib/i18n'
+import { playSound } from '@/lib/sounds'
 
-const languageOptions: { code: Locale; label: string }[] = [
-  { code: 'en', label: 'EN' },
-  { code: 'fr', label: 'FR' },
-  { code: 'de', label: 'DE' },
-]
+const labels = { en: 'English', fr: 'Français', de: 'Deutsch' }
 
-export function HeaderLanguageSwitcher() {
-  const pathname = usePathname() || '/'
-
-  const currentLocale: Locale = pathname.startsWith('/fr')
-    ? 'fr'
-    : pathname.startsWith('/de')
-      ? 'de'
-      : 'en'
+export function HeaderLanguageSwitcher({ locale }: { locale: Locale }) {
+  const pathname = usePathname()
+  const label = getDictionary(locale).nav.language
 
   return (
-    <div
-      className="inline-flex items-center rounded-md border border-border bg-muted/40 p-0.5 text-xs font-mono"
-      role="group"
-      aria-label="Language Switcher"
-    >
-      {languageOptions.map((lang) => {
-        const isActive = currentLocale === lang.code
-        const targetHref = getLocalizedPath(pathname, lang.code)
-
-        return (
-          <Link
-            key={lang.code}
-            href={targetHref}
-            onClick={() => {
-              try {
-                localStorage.setItem('preferred_locale', lang.code)
-              } catch {}
-            }}
-            className={cn(
-              'rounded-xs px-1.5 py-0.5 font-medium transition-colors',
-              isActive
-                ? 'bg-background text-foreground shadow-2xs font-semibold'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-            aria-current={isActive ? 'true' : undefined}
-          >
-            {lang.label}
-          </Link>
-        )
-      })}
-    </div>
+    <Menu.Root onOpenChange={(open) => { if (open) playSound() }}>
+      <Menu.Trigger aria-label={`${label} · ${labels[locale]}`}
+        className="group flex cursor-pointer items-center gap-1 rounded-md py-2 text-xs font-medium text-foreground hover:text-primary sm:text-sm">
+        <FiGlobe aria-hidden className="mr-0.5 hidden size-3.5 sm:block" />
+        {locale.toUpperCase()}
+        <FiChevronDown aria-hidden className="size-3.5 motion-safe:transition-transform group-aria-expanded:rotate-180" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner align="end" sideOffset={6} className="z-20">
+          <Menu.Popup aria-label={label} className="w-48 origin-top-right rounded-xl border bg-card p-1.5 shadow-lg outline-none motion-safe:transition motion-safe:data-starting-style:scale-95 motion-safe:data-starting-style:opacity-0 motion-safe:data-ending-style:opacity-0">
+            {locales.map((code) => {
+              // Individual articles are only available in their original language.
+              const path = pathname.startsWith('/posts/') && code !== locale ? '/posts' : pathname
+              return (
+                <Menu.LinkItem key={code} closeOnClick label={labels[code]}
+                  render={<Link href={getLocalizedPath(path, code)} />}
+                  lang={code} hrefLang={code} aria-current={locale === code ? 'true' : undefined}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground outline-none data-highlighted:bg-muted"
+                  onClick={() => {
+                    try { localStorage.setItem('preferred_locale', code) } catch {}
+                  }}
+                >
+                  <span className="font-mono text-xs text-muted-foreground" aria-hidden>{code.toUpperCase()}</span>
+                  {labels[code]}
+                  {locale === code && <FiCheck aria-hidden className="ml-auto text-primary" />}
+                </Menu.LinkItem>
+              )
+            })}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   )
 }

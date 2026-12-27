@@ -1,41 +1,59 @@
+'use client'
+
+import { FiHome } from 'react-icons/fi'
+import { Mascot } from './Mascot'
+import { SoundToggle } from './SoundToggle'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect } from 'react'
 import { Container } from '@/components/layout/Container'
-import { Logo } from '@/components/logos/Logo'
+import { ParisClock } from './ParisClock'
+import { getDictionary, getLocalizedPath } from '@/lib/i18n'
 import { HeaderLanguageSwitcher } from './HeaderLanguageSwitcher'
 import { HeaderThemeToggle } from './HeaderThemeToggle'
-import type { HTMLAttributes } from 'react'
 
-export function Header(props: HTMLAttributes<HTMLElement>) {
+export function Header() {
+  const pathname = usePathname()
+  const locale = pathname.startsWith('/fr') ? 'fr' : pathname.startsWith('/de') ? 'de' : 'en'
+  const home = getLocalizedPath('/', locale)
+  const { nav } = getDictionary(locale)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+
   return (
-    <header {...props}>
-      <Container className="flex h-18 items-center justify-between" variant="fluid">
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm py-1"
-          aria-label="Home"
-        >
-          <Logo className="size-5 shrink-0 text-primary transition-transform group-hover:scale-105" />
-          <span className="font-heading text-lg font-bold tracking-wider text-foreground">
-            AA
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <nav>
-            <ul className="flex items-center gap-1">
-              <li>
-                <Link
-                  href="/posts"
-                  className="rounded px-2.5 py-1 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                >
-                  Posts
-                </Link>
-              </li>
-            </ul>
+    <header id="top">
+      <a href="#main" className="sr-only focus:not-sr-only">{nav.skip}</a>
+      <Container className="flex h-17 items-center justify-between sm:h-21">
+        <div className="flex items-center gap-1 min-[410px]:gap-2.5">
+          <Mascot locale={locale} />
+          {pathname === home
+            ? <ParisClock className="hidden min-[730px]:inline-flex" />
+            : <Link href={home} aria-label={nav.back_home} className="text-action justify-center max-[730px]:size-7">
+                <FiHome /><span className="hidden min-[730px]:inline">{nav.home}</span>
+              </Link>}
+        </div>
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <nav className="flex items-center gap-2 text-foreground min-[355px]:gap-3 sm:gap-5 max-xs:[&>a]:text-xs">
+            <Link className="text-action max-[410px]:hidden" href={home + '#projects'}>{nav.projects}</Link>
+            <Link className="text-action" href={getLocalizedPath('/lab', locale)}
+              aria-current={pathname.endsWith('/lab') ? 'page' : undefined}>{nav.lab}</Link>
+            <Link
+              className="text-action"
+              href={getLocalizedPath('/posts', locale)}
+              aria-current={pathname.endsWith('/posts') ? 'page' : undefined}
+            >
+              {nav.posts}
+            </Link>
+            <Link className="text-action hidden sm:inline-flex" href={home + '#contact'}>{nav.contact}</Link>
           </nav>
-
-          <HeaderLanguageSwitcher />
-          <HeaderThemeToggle />
+          <span aria-hidden className="mx-1 hidden h-4 w-px bg-border min-[355px]:block" />
+          <HeaderLanguageSwitcher locale={locale} />
+          <div className="flex items-center">
+            <SoundToggle label={nav.sound} />
+            <HeaderThemeToggle aria-label={nav.theme_toggle} />
+          </div>
         </div>
       </Container>
     </header>

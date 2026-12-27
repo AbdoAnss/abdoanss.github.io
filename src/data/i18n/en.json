@@ -1,59 +1,99 @@
 {
   "nav": {
-    "posts": "Posts",
+    "posts": "Writing",
     "projects": "Projects",
     "theme_toggle": "Toggle theme",
     "language": "Language",
     "back_home": "Back to home",
-    "back_posts": "Back to posts"
+    "back_posts": "Back to posts",
+    "contact": "Contact",
+    "skip": "Skip to content",
+    "home": "Home",
+    "lab": "Lab",
+    "sound": "Sound effects",
+    "pet": "Pet the cat"
   },
   "hero": {
-    "greeting": "Hey, I'm",
     "name": "Anssem Abdessamad",
-    "location_prefix": "A backend software engineer based in",
     "location": "Paris, France",
-    "intro": "I build data pipelines and backend services, from collecting football stats to diagnosing failed ETL jobs.",
-    "availability": "Available for new projects; let's talk!",
-    "github": "GitHub"
+    "role": "I’m a backend engineer based in Paris, France.",
+    "intro": "I’ve built tools to diagnose failed data jobs at SAP and track player stats in Fantasy Premier League.",
+    "availability": "Available for work",
+    "email": "Email me"
   },
   "tech_stack": {
-    "title": "Tech Stack",
-    "subtitle": "Tools I use for data pipelines, backend services and web apps."
+    "title": "Skills & tools",
+    "backend": [
+      "Backend services",
+      "I build APIs that let applications exchange data."
+    ],
+    "data": [
+      "Data pipelines",
+      "I collect, clean and combine data for analysis."
+    ],
+    "storage": [
+      "Databases & caching",
+      "I organize records and speed up frequent searches."
+    ],
+    "web": [
+      "Web interfaces",
+      "I build websites and interactive dashboards."
+    ],
+    "delivery": [
+      "Deployment",
+      "I automate software testing and releases."
+    ],
+    "automation": [
+      "Automation",
+      "I collect web data, read scanned documents and schedule background work."
+    ],
+    "ai": [
+      "AI & enterprise systems",
+      "I connect AI assistants to business records and error logs."
+    ],
+    "visualization": [
+      "Data visualization",
+      "I build charts and diagrams people can explore."
+    ]
   },
   "experience": {
     "title": "Experience",
-    "subtitle": "Select a role to see what I built and how it performed."
+    "more": "Show details",
+    "less": "Hide details"
   },
   "education": {
-    "title": "Education",
-    "subtitle": "Academic foundation in software engineering and distributed systems:"
+    "title": "Education"
   },
   "projects": {
     "title": "Projects",
-    "subtitle": "Selected software engineering and open-source projects:",
     "source": "View source",
-    "how": "How it works"
+    "how": "How it works",
+    "selected": "Selected projects",
+    "all": "View all",
+    "less": "Show less"
   },
   "posts": {
-    "title": "Recent Posts",
+    "title": "Writing",
     "all_title": "Writing & Engineering Blog",
     "all_subtitle": "Technical deep dives, systems architecture, and software engineering notes.",
     "view_all": "View all posts",
     "min_read": "min read",
     "published_on": "Published on"
   },
-  "socials": {
-    "title": "Find Me On",
-    "subtitle": "You can find me on the following social platforms:"
-  },
   "contact": {
-    "title": "Get In Touch",
-    "text_prefix": "Feel free to reach out anytime directly at",
-    "or_connect": "You can also connect or message me on"
+    "title": "Get in touch"
   },
   "footer": {
     "built_with": "Built with",
     "by": "by",
     "open_source": "This website is"
+  },
+  "lab": {
+    "title": "Tools & demos",
+    "intro": "A few things you can try in your browser. Use the link icon to share one directly.",
+    "link": "Explore tools & demos",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "failed": "Couldn’t copy. Try copying the title link."
   }
 }

@@ -5,55 +5,95 @@
     "theme_toggle": "Farbschema wechseln",
     "language": "Sprache",
     "back_home": "Zurück zur Startseite",
-    "back_posts": "Zurück zu Beiträgen"
+    "back_posts": "Zurück zu Beiträgen",
+    "contact": "Kontakt",
+    "skip": "Zum Inhalt",
+    "home": "Startseite",
+    "lab": "Labor",
+    "sound": "Soundeffekte",
+    "pet": "Katze streicheln"
   },
   "hero": {
-    "greeting": "Hallo, ich bin",
     "name": "Anssem Abdessamad",
-    "location_prefix": "Backend-Softwareentwickler in",
     "location": "Paris, Frankreich",
-    "intro": "Ich entwickle Datenpipelines und Backend-Dienste, von der Erfassung von Fußballstatistiken bis zur Fehlerdiagnose bei ETL-Jobs.",
-    "availability": "Verfügbar für neue Projekte; lass uns sprechen!",
-    "github": "GitHub"
+    "role": "Ich bin Backend-Entwickler in Paris.",
+    "intro": "Ich habe Tools entwickelt, die bei SAP Fehler in Datenpipelines aufspüren und Spielerstatistiken für die Fantasy Premier League erfassen.",
+    "availability": "Offen für neue Projekte",
+    "email": "E-Mail"
   },
   "tech_stack": {
-    "title": "Tech Stack",
-    "subtitle": "Meine Werkzeuge für Datenpipelines, Backend-Dienste und Webanwendungen."
+    "title": "Kenntnisse und Tools",
+    "backend": [
+      "Backend-Dienste",
+      "Ich entwickle APIs für den Datenaustausch zwischen Anwendungen."
+    ],
+    "data": [
+      "Datenverarbeitung",
+      "Ich sammle, bereinige und kombiniere Daten für Analysen."
+    ],
+    "storage": [
+      "Datenbanken und Caching",
+      "Ich strukturiere Daten und beschleunige häufige Abfragen."
+    ],
+    "web": [
+      "Weboberflächen",
+      "Ich entwickle Websites und interaktive Dashboards."
+    ],
+    "delivery": [
+      "Bereitstellung",
+      "Ich automatisiere Tests und Softwareveröffentlichungen."
+    ],
+    "automation": [
+      "Automatisierung",
+      "Ich sammle Webdaten, lese Scans aus und plane Hintergrundaufgaben."
+    ],
+    "ai": [
+      "KI und Unternehmenssoftware",
+      "Ich verbinde KI-Assistenten mit Geschäftsdaten und Fehlerprotokollen."
+    ],
+    "visualization": [
+      "Datenvisualisierung",
+      "Ich entwickle interaktive Grafiken und Diagramme."
+    ]
   },
   "experience": {
     "title": "Berufserfahrung",
-    "subtitle": "Wähle eine Station, um mehr über meine Arbeit und die Ergebnisse zu erfahren."
+    "more": "Details anzeigen",
+    "less": "Details ausblenden"
   },
   "education": {
-    "title": "Ausbildung",
-    "subtitle": "Akademische Ausbildung in Software-Engineering und verteilten Systemen:"
+    "title": "Ausbildung"
   },
   "projects": {
     "title": "Projekte",
-    "subtitle": "Ausgewählte Software- und Open-Source-Projekte:",
     "source": "Quellcode",
-    "how": "Funktionsweise"
+    "how": "Funktionsweise",
+    "selected": "Projektauswahl",
+    "all": "Alle",
+    "less": "Weniger"
   },
   "posts": {
-    "title": "Aktuelle Beiträge",
+    "title": "Beiträge",
     "all_title": "Blog & Technische Notizen",
     "all_subtitle": "Technische Analysen, Systemarchitektur und Software-Engineering.",
     "view_all": "Alle Beiträge ansehen",
     "min_read": "Min. Lesezeit",
     "published_on": "Veröffentlicht am"
   },
-  "socials": {
-    "title": "Finden Sie mich auf",
-    "subtitle": "Sie finden mich auf folgenden sozialen Plattformen:"
-  },
   "contact": {
-    "title": "Kontakt",
-    "text_prefix": "Schreiben Sie mir jederzeit gerne direkt an",
-    "or_connect": "Sie können mir auch schreiben auf"
+    "title": "Kontakt"
   },
   "footer": {
     "built_with": "Erstellt mit",
     "by": "von",
     "open_source": "Diese Website ist"
+  },
+  "lab": {
+    "title": "Tools und Demos",
+    "intro": "Diese Projekte kannst du direkt im Browser ausprobieren. Mit dem Link-Symbol kopierst du den Link zum Teilen.",
+    "link": "Tools und Demos entdecken",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert",
+    "failed": "Bitte kopiere den Link über den Titel."
   }
 }

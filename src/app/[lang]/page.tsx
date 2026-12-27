@@ -1,13 +1,5 @@
+import { Home } from '@/components/pages/home/Home'
 import { notFound } from 'next/navigation'
-import { Container } from '@/components/layout/Container'
-import { HomeContact } from '@/components/pages/home/HomeContact'
-import { HomeEducation } from '@/components/pages/home/HomeEducation'
-import { HomeExperience } from '@/components/pages/home/HomeExperience'
-import { HomeHero } from '@/components/pages/home/HomeHero'
-import { HomePosts } from '@/components/pages/home/HomePosts'
-import { HomeProjects } from '@/components/pages/home/HomeProjects'
-import { HomeSocials } from '@/components/pages/home/HomeSocials'
-import { HomeTechStack } from '@/components/pages/home/HomeTechStack'
 import { type Locale, getDictionary } from '@/lib/i18n'
 import type { Metadata } from 'next'
 
@@ -32,8 +24,8 @@ export async function generateMetadata({ params }: LangPageProps): Promise<Metad
   const dict = getDictionary(lang as Locale)
 
   return {
-    title: `${dict.hero.name} — ${dict.hero.location}`,
-    description: dict.hero.intro,
+    title: { absolute: `${dict.hero.name} — ${dict.hero.location}` },
+    description: `${dict.hero.role} ${dict.hero.intro}`,
     alternates: {
       canonical: `/${lang}`,
     },
@@ -47,16 +39,5 @@ export default async function LocalizedHomePage({ params }: LangPageProps) {
   }
   const locale = lang as Locale
 
-  return (
-    <Container className="space-y-12">
-      <HomeHero locale={locale} />
-      <HomeTechStack locale={locale} />
-      <HomeExperience locale={locale} />
-      <HomeEducation locale={locale} />
-      <HomeProjects locale={locale} />
-      <HomePosts locale={locale} />
-      <HomeSocials locale={locale} />
-      <HomeContact locale={locale} />
-    </Container>
-  )
+  return <Home locale={locale} />
 }

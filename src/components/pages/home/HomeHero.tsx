@@ -1,75 +1,24 @@
-import Link from 'next/link'
-import { Mail01Icon, GithubIcon } from '@hugeicons/core-free-icons'
-import { IconFlagFrance } from '@/components/icons/IconFlagFrance'
-import { PageTitle } from '@/components/layout/PageTitle'
-import { buttonVariants } from '@/components/ui/Button'
-import { Icon } from '@/components/ui/Icon'
-import links from '@/data/links.json'
-import { TypewriterAvailability } from './TypewriterAvailability'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import type { HTMLAttributes } from 'react'
+import { HomeSocials } from './HomeSocials'
 
-export interface HomeHeroProps extends HTMLAttributes<HTMLElement> {
-  locale?: Locale
-}
-
-export function HomeHero({ locale = 'en', ...props }: HomeHeroProps) {
-  const dict = getDictionary(locale)
-
+export function HomeHero({ locale }: { locale: Locale }) {
+  const { hero } = getDictionary(locale)
   return (
-    <section {...props}>
-      <PageTitle className="mb-4">
-        {dict.hero.greeting}{' '}
-        <span className="underline decoration-wavy decoration-primary underline-offset-6 decoration-[2px]">
-          {dict.hero.name}
-        </span>
-        !
-      </PageTitle>
-
-      <div className="mb-6 space-y-2.5 leading-relaxed text-pretty text-foreground">
-        <p>
-          {dict.hero.location_prefix}&nbsp;{dict.hero.location}
-          <IconFlagFrance
-            className={cn(
-              'ml-2 inline-block h-2.25 w-3.25 shrink-0 -translate-y-0.5 rounded-xs',
-              'drop-shadow-[0_0_1px_rgba(0,0,0,0.2)]'
-            )}
-          />
-        </p>
-
-        <p className="text-muted-foreground">
-          {dict.hero.intro}
-        </p>
-
-        <TypewriterAvailability text={dict.hero.availability} />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          className={cn(buttonVariants({ variant: 'default' }))}
-          href="#contact"
-        >
-          <Icon icon={Mail01Icon} />
-          {dict.contact.title}
-        </Link>
-
-        <Link
-          className={cn(buttonVariants({ variant: 'secondary' }))}
-          href={links.social.github}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Icon icon={GithubIcon} />
-          {dict.hero.github}
-        </Link>
-        <a
-          className={cn(buttonVariants({ variant: 'secondary' }))}
-          href="/algorithm-handbook/index.html"
-        >
-          Algorithm Handbook
+    <section>
+      <div className="skyline" aria-hidden />
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 sm:mt-10">
+        <h1 className="font-display text-[clamp(1.9rem,9.7vw,3.35rem)] leading-none font-medium tracking-[-0.05em] text-foreground">
+          {hero.name}
+        </h1>
+        <a href="#contact" className="mb-1 inline-flex items-center gap-2.5 text-sm hover:text-foreground">
+          <span className="size-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/12" />
+          {hero.availability}
         </a>
       </div>
+      <p className="mt-3 max-w-[65ch] text-[1rem] leading-relaxed text-pretty sm:text-[1.0625rem]">
+        <span className="text-foreground">{hero.role}</span> {hero.intro}
+      </p>
+      <HomeSocials locale={locale} />
     </section>
   )
 }

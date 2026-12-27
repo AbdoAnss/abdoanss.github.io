@@ -1,0 +1,20 @@
+[
+  {
+    "href": "/projects/fpl-data-platform#fpl-demo",
+    "localized": true,
+    "icon": "fpl-data-platform",
+    "title": "Fantasy Premier League",
+    "description": "Compare players by points, ownership or expected goals in a season snapshot.",
+    "fr": "Comparez les joueurs selon leurs points, leur popularité ou leurs buts attendus à partir des données de la saison.",
+    "de": "Vergleiche Spieler nach Punkten, Beliebtheit oder erwarteten Toren anhand eines Saison-Snapshots."
+  },
+  {
+    "href": "/projects/go-fantasy-pl#quickstart",
+    "localized": true,
+    "icon": "go-fantasy-pl",
+    "title": "go-fantasy-pl",
+    "description": "Browse and copy Go examples for fetching live scores or loading several teams at once.",
+    "fr": "Parcourez et copiez des exemples en Go pour récupérer les scores en direct ou charger plusieurs équipes à la fois.",
+    "de": "Stöbere in Go-Beispielen für Live-Ergebnisse und parallele Teamabfragen und kopiere den passenden Code."
+  }
+]

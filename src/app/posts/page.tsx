@@ -19,9 +19,9 @@ export default function PostsPage() {
     <Container>
       <section>
         <div className="mb-6">
-          <PageTitle className="mb-2">All Posts</PageTitle>
+          <PageTitle className="mb-2">Writing</PageTitle>
           <p className="text-sm text-muted-foreground">
-            Articles, system design notes, and software engineering deep-dives:
+            Notes on backend engineering, software design and distributed systems.
           </p>
         </div>
 

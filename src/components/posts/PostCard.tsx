@@ -1,32 +1,21 @@
 import Link from 'next/link'
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
-import { Card, CardContent, CardHeader, CardIndicator, CardTitle } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
+import { FiArrowUpRight } from 'react-icons/fi'
 import { formatDate } from '@/lib/utils'
 import type { Post } from '@/lib/posts'
 
 export function PostCard({ post }: { post: Post }) {
   return (
-    <Card>
-      <CardHeader>
-        <time className="font-mono text-xs text-muted-foreground" dateTime={post.publishedAt}>
+    <article className="border-t pt-5 pb-3">
+      <Link href={`/posts/${post.slug}`} className="group block">
+        <time className="font-mono text-xs" dateTime={post.publishedAt}>
           {formatDate(post.publishedAt)}
         </time>
-
-        <CardTitle>
-          <Link className="after:absolute after:inset-0 hover:underline" href={`/posts/${post.slug}`}>
-            {post.title}
-          </Link>
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="line-clamp-2">
-        <p>{post.summary}</p>
-      </CardContent>
-
-      <CardIndicator>
-        <Icon icon={ArrowRight01Icon} />
-      </CardIndicator>
-    </Card>
+        <h2 className="mt-1 flex items-baseline justify-between gap-4 text-lg font-semibold tracking-tight text-foreground group-hover:text-primary">
+          {post.title}
+          <FiArrowUpRight className="shrink-0 self-start mt-1" aria-hidden />
+        </h2>
+        <p className="mt-1 line-clamp-2 text-sm leading-relaxed">{post.summary}</p>
+      </Link>
+    </article>
   )
 }

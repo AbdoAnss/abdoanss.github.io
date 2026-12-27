@@ -21,7 +21,7 @@
         "title": "Software & Applied AI Engineering Intern",
         "period": "Apr – Sep 2026",
         "location": "Paris, France",
-        "description": "I built a Python agent in SAP Joule that cut the time to diagnose ETL failures from over five minutes to under 30 seconds.",
+        "description": "I built a tool in SAP Joule that cut the time engineers spent diagnosing failed data jobs from over five minutes to under 30 seconds.",
         "highlights": [
           "Built a Spring Boot pipeline on SAP BTP to normalize S/4HANA financial records and ETL logs from four systems into JSON, about 50,000 records per run.",
           "Added pagination and Redis caching to an API serving 500,000 rows. Response times fell from over a minute to about 200 ms on cache hits.",
@@ -34,7 +34,7 @@
         "title": "Stagiaire en génie logiciel et IA appliquée",
         "period": "Avr. – sept. 2026",
         "location": "Paris, France",
-        "description": "Mon agent Python dans SAP Joule a réduit le temps de diagnostic des échecs ETL de plus de cinq minutes à moins de 30 secondes.",
+        "description": "J’ai créé un outil dans SAP Joule qui a réduit le temps de diagnostic des traitements en échec de plus de cinq minutes à moins de 30 secondes.",
         "highlights": [
           "Sur SAP BTP, j’ai développé un pipeline Spring Boot qui convertit en JSON environ 50 000 enregistrements financiers S/4HANA et journaux ETL issus de quatre systèmes par exécution.",
           "Sur 500 000 lignes, la pagination et le cache Redis ont ramené la latence de l’API de plus d’une minute à environ 200 ms en cas de succès du cache.",
@@ -47,7 +47,7 @@
         "title": "Praktikum in Softwareentwicklung und angewandter KI",
         "period": "Apr. – Sept. 2026",
         "location": "Paris, Frankreich",
-        "description": "Mit meinem Python-Agenten in SAP Joule konnten Entwickler Pipelinefehler in unter 30 Sekunden statt in über fünf Minuten diagnostizieren.",
+        "description": "Mit meinem Tool in SAP Joule konnten Entwickler Fehler in Datenpipelines in weniger als 30 Sekunden finden. Vorher brauchten sie dafür über fünf Minuten.",
         "highlights": [
           "Meine Spring-Boot-Pipeline auf SAP BTP wandelte pro Lauf rund 50.000 S/4HANA-Finanzdatensätze und ETL-Protokolle aus vier Systemen in JSON um.",
           "Bei 500.000 Zeilen sank die API-Antwortzeit durch Paginierung und Redis bei Cache-Treffern von über einer Minute auf rund 200 ms.",
@@ -56,7 +56,8 @@
           "Ein von mir implementiertes Auditprotokoll zeigt, wer Jobs angelegt, ausgeführt oder bearbeitet und Datenkonfigurationen geändert hat."
         ]
       }
-    }
+    },
+    "art": "/art/sap.webp"
   },
   {
     "id": "iuem",
@@ -74,7 +75,7 @@
         "title": "Data & Visualization Engineering Intern",
         "period": "Oct 2025 – Jan 2026",
         "location": "Brest, France",
-        "description": "I cut load times from about 30 seconds to under five for an oceanographic dashboard used by more than 20 researchers.",
+        "description": "More than 20 marine researchers use this dashboard to study ocean conditions. I cut its load time from about 30 seconds to under five.",
         "highlights": [
           "I worked with researchers to decide how the dashboard should show temperature, currents, pH and salinity.",
           "I automated the steps that combine readings from multiple sensors into a single dataset with Pandas.",
@@ -85,7 +86,7 @@
         "title": "Stagiaire en ingénierie et visualisation de données",
         "period": "Oct. 2025 – janv. 2026",
         "location": "Brest, France",
-        "description": "J’ai ramené le temps de chargement d’un tableau de bord océanographique utilisé par plus de 20 chercheurs d’environ 30 à moins de 5 secondes.",
+        "description": "Plus de 20 chercheurs utilisent ce tableau de bord pour étudier l’océan. J’ai réduit son temps de chargement d’environ 30 secondes à moins de 5 secondes.",
         "highlights": [
           "Avec les chercheurs, j’ai défini comment présenter la température, les courants, le pH et la salinité.",
           "J’ai automatisé le regroupement des relevés de plusieurs capteurs dans un jeu de données avec Pandas.",
@@ -96,14 +97,15 @@
         "title": "Praktikum in Data Engineering und Visualisierung",
         "period": "Okt. 2025 – Jan. 2026",
         "location": "Brest, Frankreich",
-        "description": "Für über 20 Meeresforscher verkürzte ich die Ladezeit eines Ozeanografie-Dashboards von rund 30 auf unter fünf Sekunden.",
+        "description": "Für mehr als 20 Meeresforscher verkürzte ich die Ladezeit eines Dashboards von rund 30 auf unter fünf Sekunden.",
         "highlights": [
           "Gemeinsam mit den Forschern legte ich fest, wie das Dashboard Temperatur, Strömungen, pH-Wert und Salzgehalt darstellen sollte.",
           "Mit Pandas führte ich Messwerte verschiedener Sensoren automatisiert in einem Datensatz zusammen.",
           "Ich verlagerte die Aggregation in die Datenpipeline, damit die interaktiven Diagramme in Panel und Bokeh vorberechnete Werte laden konnten."
         ]
       }
-    }
+    },
+    "art": "/art/iuem.webp"
   },
   {
     "id": "ciems",
@@ -122,7 +124,7 @@
         "title": "Backend & ML Systems Intern",
         "period": "Jun – Aug 2024",
         "location": "Remote",
-        "description": "I worked on a three-person team building a prototype that recommended insurance offers based on users’ preferences.",
+        "description": "I precomputed insurance recommendations so the service could return matches in under 200 milliseconds, down from over two minutes.",
         "highlights": [
           "In weekly meetings with the client, I turned business requirements into technical specifications.",
           "I benchmarked Django against FastAPI and compared running predictions during a request with processing them in Celery. The results informed our architecture choice with the client.",
@@ -134,7 +136,7 @@
         "title": "Stagiaire backend et systèmes de machine learning",
         "period": "Juin – août 2024",
         "location": "Télétravail",
-        "description": "Au sein d’une équipe de trois, j’ai participé à la création d’un prototype de recommandation d’offres d’assurance personnalisées.",
+        "description": "J’ai calculé les recommandations d’assurance à l’avance. Le service renvoie les offres en moins de 200 millisecondes, contre plus de deux minutes auparavant.",
         "highlights": [
           "Lors des réunions hebdomadaires avec le client, j’ai traduit ses besoins métier en spécifications techniques.",
           "J’ai comparé Django à FastAPI et mesuré les performances de l’inférence synchrone et du traitement avec Celery pour choisir l’architecture avec le client.",
@@ -146,7 +148,7 @@
         "title": "Praktikum in Backend- und ML-Systemen",
         "period": "Juni – Aug. 2024",
         "location": "Remote",
-        "description": "In einem Dreierteam entwickelte ich einen Prototyp für personalisierte Versicherungsempfehlungen.",
+        "description": "Ich entwickelte ein System, das passende Versicherungsangebote vorab berechnet. Dadurch sank die Wartezeit von über zwei Minuten auf unter 200 Millisekunden.",
         "highlights": [
           "In wöchentlichen Kundengesprächen übersetzte ich fachliche Anforderungen in technische Spezifikationen.",
           "Ich verglich Django mit FastAPI und testete synchrone Vorhersagen gegen die Verarbeitung mit Celery. Die Ergebnisse halfen bei der Architekturentscheidung mit dem Kunden.",
@@ -154,6 +156,7 @@
           "Celery und Redis aktualisierten die Vorhersagen regelmäßig. Die API lieferte vorberechnete Ergebnisse in unter 200 ms statt in über zwei Minuten."
         ]
       }
-    }
+    },
+    "art": "/art/ciems.webp"
   }
 ]

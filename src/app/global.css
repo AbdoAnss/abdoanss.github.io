@@ -4,31 +4,31 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
+  --background: #fcfbf8;
+  --foreground: #222328;
 
-  --primary: oklch(0.54 0.14 55);
+  --primary: #285baf;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.141 0.005 285.823);
   --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.442 0.017 285.786);
+  --muted-foreground: #5e6066;
   --destructive: oklch(0.577 0.245 27.325);
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.141 0.005 285.823);
 
-  --border: oklch(0.92 0.004 286.32);
+  --border: #e4e2dc;
   --ring: oklch(0.705 0.015 286.067);
 
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: oklch(0.2257 0.0194 280.25);
-  --foreground: oklch(0.871 0.006 286.286);
+  --background: #16181f;
+  --foreground: #f4f3ed;
 
-  --primary: oklch(0.7859 0.1674 70.04);
+  --primary: #9ec4ff;
   --primary-foreground: oklch(0.141 0.005 285.823);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
@@ -57,6 +57,7 @@
 }
 
 @theme inline {
+  --font-display: var(--font-newsreader), Georgia, serif;
   --font-heading: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-base: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -220,4 +221,142 @@ html.dark .shiki span {
   [data-slot="card"] * {
     transition: none;
   }
+}
+
+@layer base {
+  main:not(:has(.portfolio, .lab)) {
+    padding-top: 2rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+  }
+
+  section[id] {
+    scroll-margin-top: 2rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .skyline {
+    aspect-ratio: 3.35;
+    background: #87beef url('/art/paris-day.webp') center 38% / cover;
+    border-radius: 0.875rem;
+  }
+
+  .dark .skyline {
+    background-color: #121c55;
+    background-image: url('/art/paris-night.webp');
+  }
+
+  @media (width < 40rem) {
+    .skyline {
+      aspect-ratio: 2.35;
+      border-radius: 0.625rem;
+    }
+  }
+
+  .section-title {
+    @apply font-display text-[clamp(1.45rem,7.3vw,1.875rem)] leading-tight font-medium tracking-[-0.035em] text-foreground;
+  }
+
+  .text-action[aria-current="page"] {
+    color: var(--primary);
+  }
+
+  .text-action {
+    @apply inline-flex cursor-pointer items-center gap-1.5 py-1 text-sm font-medium transition-colors hover:text-primary active:text-primary;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cat-hop {
+    animation: cat-hop 480ms ease-out;
+  }
+
+  .cat-heart {
+    animation: cat-heart 850ms ease-out forwards;
+  }
+
+  .skyline {
+    animation: reveal 420ms ease-out;
+  }
+
+  .dark .skyline {
+    animation-name: nightfall;
+  }
+
+  #project-list li:nth-child(n+5) {
+    animation: reveal 240ms ease-out;
+  }
+}
+
+@keyframes cat-hop {
+  20% { transform: translateY(2px) scale(1.12, 0.86); }
+  50% { transform: translateY(-9px) rotate(9deg); }
+  80% { transform: translateY(1px) scale(1.04, 0.96); }
+}
+
+@keyframes cat-heart {
+  from { transform: scale(0.4); }
+  45% { transform: translate(5px, -2px) scale(1.15); }
+  to { transform: translate(10px, -16px); opacity: 0; }
+}
+
+@keyframes nightfall {
+  from { filter: brightness(1.45); }
+}
+
+.skyline {
+  position: relative;
+}
+
+.cat-nap,
+.skyline::after {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cat-nap {
+  top: 35%;
+  left: 79%;
+  font: bold clamp(0.75rem, 2vw, 1.125rem) var(--font-geist-mono), monospace;
+  color: #fff5d6;
+  text-shadow: 1px 2px #38223c;
+}
+
+.skyline::after {
+  content: '';
+  top: 38%;
+  left: 21%;
+  width: clamp(12px, 2vw, 18px);
+  aspect-ratio: 9 / 8;
+  background: #fa375e;
+  clip-path: polygon(0 12%, 11% 12%, 11% 0, 44% 0, 44% 12%, 56% 12%, 56% 0, 89% 0, 89% 12%, 100% 12%, 100% 50%, 89% 50%, 89% 62%, 78% 62%, 78% 75%, 67% 75%, 67% 87%, 56% 87%, 56% 100%, 44% 100%, 44% 87%, 33% 87%, 33% 75%, 22% 75%, 22% 62%, 11% 62%, 11% 50%, 0 50%);
+}
+
+@media (width < 40rem) {
+  .skyline::after { left: 13%; }
+  .cat-nap { left: 87%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.cat-heart) .skyline::after,
+  body:has(.cat-heart) .cat-nap {
+    animation: cat-reply 1.4s 300ms ease-out;
+  }
+}
+
+@keyframes cat-reply {
+  0% { transform: scale(0.25); }
+  25% { opacity: 1; transform: translateY(-3px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-24px); }
 }

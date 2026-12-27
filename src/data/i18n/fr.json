@@ -5,55 +5,95 @@
     "theme_toggle": "Changer de thème",
     "language": "Langue",
     "back_home": "Retour à l'accueil",
-    "back_posts": "Retour aux articles"
+    "back_posts": "Retour aux articles",
+    "contact": "Contact",
+    "skip": "Aller au contenu",
+    "home": "Accueil",
+    "lab": "Labo",
+    "sound": "Effets sonores",
+    "pet": "Caresser le chat"
   },
   "hero": {
-    "greeting": "Bonjour, je suis",
     "name": "Anssem Abdessamad",
-    "location_prefix": "Ingénieur logiciel backend basé à",
     "location": "Paris, France",
-    "intro": "Je développe des pipelines de données et des services backend, de la collecte de statistiques de football au diagnostic des échecs de traitements ETL.",
-    "availability": "Disponible pour de nouveaux projets ; discutons !",
-    "github": "GitHub"
+    "role": "Je suis ingénieur backend à Paris.",
+    "intro": "J’ai développé des outils pour diagnostiquer les échecs de traitements ETL chez SAP et suivre les statistiques des joueurs de Fantasy Premier League.",
+    "availability": "Disponible pour de nouveaux projets",
+    "email": "M’écrire"
   },
   "tech_stack": {
-    "title": "Stack Technique",
-    "subtitle": "Mes outils pour les pipelines de données, les services backend et les applications web."
+    "title": "Compétences et outils",
+    "backend": [
+      "Services backend",
+      "Je crée des API pour échanger des données entre applications."
+    ],
+    "data": [
+      "Traitement des données",
+      "Je collecte, nettoie et regroupe les données à analyser."
+    ],
+    "storage": [
+      "Bases de données et cache",
+      "Je structure les données et accélère les recherches fréquentes."
+    ],
+    "web": [
+      "Interfaces web",
+      "Je crée des sites et des tableaux de bord interactifs."
+    ],
+    "delivery": [
+      "Déploiement",
+      "J’automatise les tests et la mise en production des logiciels."
+    ],
+    "automation": [
+      "Automatisation",
+      "Je collecte des données en ligne, lis des documents numérisés et planifie des tâches de fond."
+    ],
+    "ai": [
+      "IA et systèmes d’entreprise",
+      "Je relie les assistants IA aux données métier et aux journaux d’erreurs."
+    ],
+    "visualization": [
+      "Visualisation de données",
+      "Je crée des graphiques et des diagrammes interactifs."
+    ]
   },
   "experience": {
     "title": "Expérience",
-    "subtitle": "Sélectionnez une expérience pour découvrir mes réalisations et leurs résultats."
+    "more": "Voir les détails",
+    "less": "Masquer les détails"
   },
   "education": {
-    "title": "Formation",
-    "subtitle": "Formation académique en ingénierie logicielle et systèmes distribués :"
+    "title": "Formation"
   },
   "projects": {
     "title": "Projets",
-    "subtitle": "Sélection de projets d'ingénierie logicielle et open source :",
     "source": "Code source",
-    "how": "Fonctionnement"
+    "how": "Fonctionnement",
+    "selected": "Projets choisis",
+    "all": "Tout voir",
+    "less": "Réduire"
   },
   "posts": {
-    "title": "Articles Récents",
+    "title": "Articles",
     "all_title": "Blog Technique & Notes",
     "all_subtitle": "Analyses approfondies, architecture des systèmes et ingénierie logicielle.",
     "view_all": "Voir tous les articles",
     "min_read": "min de lecture",
     "published_on": "Publié le"
   },
-  "socials": {
-    "title": "Réseaux",
-    "subtitle": "Vous pouvez me retrouver sur les plateformes sociales suivantes :"
-  },
   "contact": {
-    "title": "Contact",
-    "text_prefix": "N'hésitez pas à me contacter directement par email à",
-    "or_connect": "Vous pouvez également m'écrire sur"
+    "title": "Contact"
   },
   "footer": {
     "built_with": "Conçu avec",
     "by": "par",
     "open_source": "Ce site est"
+  },
+  "lab": {
+    "title": "Outils et démos",
+    "intro": "Quelques projets à essayer dans votre navigateur. Utilisez l’icône de lien pour les partager.",
+    "link": "Découvrir les outils et démos",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "failed": "Copiez le lien du titre manuellement."
   }
 }
