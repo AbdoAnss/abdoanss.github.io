@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { FiChevronDown } from 'react-icons/fi'
+import { FiMinus, FiPlus } from 'react-icons/fi'
 import experiences from '@/data/experiences.json'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { Technology } from './Technology'
@@ -15,7 +15,6 @@ export function HomeExperience({ locale }: { locale: Locale }) {
       <ol className="divide-y border-y">
         {experiences.map((exp) => {
           const role = exp.locales[locale]
-          const remaining = exp.skills.length - previewCount
           return (
             <li key={exp.id} className="py-6">
               <details className="group">
@@ -23,30 +22,29 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                   <Image src={exp.art} alt="" width={480} height={237}
                     className="aspect-[2] w-full rounded-lg object-cover sm:mt-1 sm:aspect-[3/2]" />
                   <span>
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-2">
-                        <span>
-                          <strong className="text-[1.0625rem] font-semibold tracking-tight text-foreground">{exp.company}</strong>
-                          <span className="ml-2 text-sm">{role.location}</span>
-                        </span>
-                        <span className="font-mono text-xs">{role.period}</span>
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                      <span>
+                        <strong className="text-[1.0625rem] font-semibold tracking-tight text-foreground">{exp.company}</strong>
+                        <span className="ml-2 text-sm">{role.location}</span>
                       </span>
-                      <span className="relative grid size-8 shrink-0 place-items-center rounded-full border text-foreground transition-colors group-open:bg-primary/5 group-open:text-primary group-hover:border-primary/50 group-hover:text-primary">
-                        <span aria-hidden className="absolute -inset-px rounded-full border-2 border-transparent border-t-primary motion-safe:transition-transform motion-safe:duration-500 group-open:rotate-[540deg]" />
-                        <FiChevronDown aria-hidden className="size-4 motion-safe:transition-transform group-open:rotate-180" />
-                        <span className="sr-only group-open:hidden">{labels.more}</span>
-                        <span className="sr-only hidden group-open:block">{labels.less}</span>
-                      </span>
+                      <span className="font-mono text-xs">{role.period}</span>
                     </span>
-                    <span className="block font-medium text-foreground">{role.title}</span>
+                    <span className="mt-0.5 block font-medium text-foreground">{role.title}</span>
                     <span className="mt-2 block text-sm leading-relaxed text-pretty">{role.description}</span>
-                    <span className="mt-3 flex flex-wrap gap-1.5 text-xs">
-                      {exp.skills.map((skill, index) => (
-                        <span key={skill} className={`rounded-md border bg-card px-2 py-1 ${index < previewCount ? 'flex' : 'hidden group-open:flex'}`}>
-                          <Technology name={skill} />
-                        </span>
-                      ))}
-                      {remaining > 0 && <span className="self-center px-1 font-mono group-open:hidden">+{remaining}</span>}
+                    <span className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
+                      <span className="flex flex-wrap gap-1.5">
+                        {exp.skills.map((skill, index) => (
+                          <span key={skill} className={`rounded-md border bg-card px-2 py-1 ${index < previewCount ? 'flex' : 'hidden group-open:flex'}`}>
+                            <Technology name={skill} />
+                          </span>
+                        ))}
+                      </span>
+                      <span className="inline-flex items-center gap-1 py-1 font-medium group-hover:text-primary group-open:hidden">
+                        <FiPlus aria-hidden /> {labels.more}
+                      </span>
+                      <span className="hidden items-center gap-1 py-1 font-medium group-hover:text-primary group-open:inline-flex">
+                        <FiMinus aria-hidden /> {labels.less}
+                      </span>
                     </span>
                   </span>
                 </summary>
