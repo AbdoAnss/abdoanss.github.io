@@ -1,0 +1,116 @@
+.title {
+  color: var(--foreground);
+  font: 500 1.5rem/1.25 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.card {
+  position: relative;
+  margin: 1.25rem 0;
+  background: #fff9e9;
+  box-shadow: 0 1px 3px #51371824, 0 5px 18px #51371812;
+  outline: 1px solid #4231201a;
+}
+
+.card canvas { width: 100%; height: auto; }
+
+.skyline {
+  --grip: clamp(1.875rem, 6vw, 2.5rem);
+  position: absolute;
+}
+
+.skyline input {
+  position: absolute;
+  height: 100%;
+  width: calc(100% + var(--grip));
+  left: calc(-0.5 * var(--grip));
+  opacity: 0;
+  margin: 0;
+  appearance: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.skyline input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--grip);
+  height: var(--grip);
+}
+
+.skyline input::-moz-range-thumb {
+  width: var(--grip);
+  height: var(--grip);
+  border: none;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #fff9e9;
+  box-shadow: 0 0 4px #14244570;
+  pointer-events: none;
+}
+
+.handle span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--grip);
+  height: var(--grip);
+  border-radius: 50%;
+  background: #fff9e9;
+  color: #173865;
+  box-shadow: 0 1px 8px #14244555;
+}
+
+.handle svg { width: 41%; height: auto; stroke-width: 2.5; }
+.skyline input:focus-visible + .handle span { outline: 3px solid #2363bc; outline-offset: 2px; }
+.skyline input:hover + .handle span { background: white; }
+
+.tools {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.tools label, .tools button {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  border-radius: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+}
+
+.tools label {
+  flex: 1 1 13rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.tools input { flex: 1; min-width: 0; color: var(--foreground); outline: none; }
+.tools label:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.tools button {
+  justify-content: center;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+  cursor: pointer;
+}
+.tools button:disabled { opacity: 0.6; cursor: wait; }
+.tools button:hover:enabled { filter: brightness(1.09); }
+.tools button:active:enabled { transform: translateY(1px); }
+
+@media (max-width: 30rem) {
+  .tools { gap: 0.5rem; }
+  .tools input { font-size: 1rem; }
+  .tools button { width: 100%; }
+}

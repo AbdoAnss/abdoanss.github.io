@@ -1,0 +1,170 @@
+.demo {
+  --price: var(--primary);
+  --stock: #117866;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+:global(.dark) .demo { --stock: #6edac0; }
+
+.choice, .service {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+}
+
+.choice {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  padding: 0.625rem 0.5rem;
+  transition: border-color 160ms, background-color 160ms;
+  line-height: 1.125rem;
+}
+
+.choice input { accent-color: var(--price); }
+.choice:hover, .choice:has(:checked) { border-color: var(--price); }
+.choice:has(:checked) { background: color-mix(in srgb, var(--price) 6%, var(--background)); }
+.choice:has(:focus-visible) { outline: 2px solid var(--price); outline-offset: 2px; }
+
+.diagram {
+  display: grid;
+  grid-template-columns: clamp(6rem, 27%, 9rem) 1fr clamp(6rem, 27%, 9rem);
+  align-items: center;
+  padding: 1.25rem 5%;
+  border-block: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--primary) 3%, var(--background));
+  background-image: radial-gradient(color-mix(in srgb, var(--muted-foreground) 17%, transparent) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.service {
+  flex-direction: column;
+  gap: 0.2rem;
+  height: 6.5rem;
+  font-weight: 600;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+  box-shadow: 0 2px 0 var(--border);
+}
+
+.service [data-status="PROCESSING"] { color: var(--stock); }
+.service [data-status="FAILED"] { color: var(--destructive); }
+.service [data-status="CREATED"] { color: var(--price); }
+
+.channel {
+  color: var(--price);
+  position: relative;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.75rem;
+  border-block: 1px solid;
+}
+
+.channel:nth-child(2) {
+  color: var(--stock);
+  border-block-style: dashed;
+}
+
+.channel::before, .channel::after {
+  position: absolute;
+  content: '';
+  width: 8px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation-duration: inherit;
+}
+
+.channel::before { right: 0; top: -5px; }
+.channel::after { left: 0; bottom: -5px; transform: rotate(180deg); }
+
+.control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-weight: 500;
+  color: var(--price);
+}
+
+.control:last-child { color: var(--stock); }
+.control input {
+  accent-color: currentColor;
+  width: 100%;
+  grid-column: 1 / -1;
+  cursor: pointer;
+  height: 2rem;
+}
+
+.timeline {
+  display: flex;
+  width: 100%;
+  gap: 3px;
+  margin-top: 0.5rem;
+}
+
+.timeline span {
+  background: var(--price);
+  border-radius: 3px;
+  height: 0.5rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.timeline span:last-child { background: var(--stock); }
+
+@media (width < 30rem) {
+  .diagram { padding-inline: 0.5rem; }
+  .choice { font-size: var(--text-xs); gap: 0.375rem; }
+  .choice svg { width: 1.5rem; }
+  .service { font-size: var(--text-xs); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .channel[data-active="true"]::before { animation-name: outbound; }
+  .channel[data-active="true"]::after { animation-name: inbound; }
+  .channel[data-active="true"]::before, .channel[data-active="true"]::after {
+    animation-timing-function: linear;
+    height: 10px;
+    width: 10px;
+    clip-path: none;
+    box-shadow: 0 0 0 3px var(--background);
+  }
+
+  .timeline span { transition: flex-grow 160ms; }
+  [data-phase="price"] .timeline span:last-child { opacity: 0.25; }
+  [data-phase="price"] .timeline span:first-child::before,
+  [data-phase="stock"] .timeline span:last-child::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--background) 75%, transparent);
+    animation-name: progress;
+    animation-duration: inherit;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+}
+
+@keyframes outbound {
+  from { transform: translateX(calc(10px - 100cqw)); }
+  49% { transform: translateX(0); opacity: 1; }
+  50%, to { opacity: 0; }
+}
+
+@keyframes inbound {
+  from, 49% { opacity: 0; }
+  50% { transform: translateX(calc(100cqw - 10px)); opacity: 1; }
+  to { transform: translateX(0); }
+}
+
+@keyframes progress {
+  to { transform: translateX(100%); }
+}

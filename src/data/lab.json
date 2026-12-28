@@ -16,5 +16,50 @@
     "description": "Browse and copy Go examples for fetching live scores or loading several teams at once.",
     "fr": "Parcourez et copiez des exemples en Go pour récupérer les scores en direct ou charger plusieurs équipes à la fois.",
     "de": "Stöbere in Go-Beispielen für Live-Ergebnisse und parallele Teamabfragen und kopiere den passenden Code."
+  },
+  {
+    "href": "/projects/microservices-graph#dependency-demo",
+    "localized": true,
+    "icon": "microservices-graph",
+    "title": "Microservices Graph Manager",
+    "description": "Reroute three checkout calls to break the loops between services.",
+    "fr": "Redirigez trois appels pour éliminer les boucles entre les services de commande.",
+    "de": "Leite drei Anfragen um und löse die Schleifen im Bestellvorgang auf."
+  },
+  {
+    "href": "/projects/spring-microservices#checkout-demo",
+    "localized": true,
+    "icon": "spring-microservices",
+    "title": "Spring Boot, gRPC & Kafka",
+    "description": "Run a test order and see how gRPC and Kafka delays affect the customer.",
+    "fr": "Simulez une commande et observez l’effet des délais de gRPC et de Kafka pour le client.",
+    "de": "Starte eine Testbestellung und vergleiche die Auswirkungen von Verzögerungen bei gRPC und Kafka."
+  },
+  {
+    "href": "/projects/public-tenders#tender-demo",
+    "localized": true,
+    "icon": "public-tenders",
+    "title": "Moroccan Public Tenders",
+    "description": "Compare contract values and competition for one-time and repeat winners in Morocco.",
+    "fr": "Comparez les montants et la concurrence selon le nombre de commandes obtenues au Maroc.",
+    "de": "Vergleiche Auftragswerte und Konkurrenz bei einmaligen und mehrfachen Gewinnern in Marokko."
+  },
+  {
+    "href": "/projects/aseds-store#store-demo",
+    "localized": true,
+    "icon": "aseds-store",
+    "title": "Aseds Store",
+    "description": "Trace four actions from the storefront and admin panel to the database tables they change.",
+    "fr": "Suivez quatre actions de la boutique et de son administration jusqu’aux tables modifiées.",
+    "de": "Verfolge vier Aktionen vom Shop und der Verwaltung bis zu den geänderten Datenbanktabellen."
+  },
+  {
+    "href": "/projects/portfolio#portfolio-demo",
+    "localized": true,
+    "icon": "portfolio",
+    "title": "Paris · Carte postale",
+    "description": "Slide between day and night, write a greeting and save your own pixel-art postcard.",
+    "fr": "Faites glisser le curseur du jour à la nuit, écrivez un mot et enregistrez votre carte en pixel art.",
+    "de": "Wechsle zwischen Tag und Nacht, schreibe einen Gruß und speichere deine Pixelpostkarte."
   }
 ]

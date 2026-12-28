@@ -1,0 +1,68 @@
+{
+  "2024": {
+    "notices": 1387,
+    "groups": [
+      {
+        "wins": "1",
+        "names": 167,
+        "orders": 167,
+        "medianQuotes": 34,
+        "medianMad": 43991.78
+      },
+      {
+        "wins": "2–4",
+        "names": 106,
+        "orders": 271,
+        "medianQuotes": 33,
+        "medianMad": 40586.83
+      },
+      {
+        "wins": "5–9",
+        "names": 18,
+        "orders": 112,
+        "medianQuotes": 33.0,
+        "medianMad": 47818.56
+      },
+      {
+        "wins": "10+",
+        "names": 7,
+        "orders": 87,
+        "medianQuotes": 34,
+        "medianMad": 31212.0
+      }
+    ]
+  },
+  "2025": {
+    "notices": 1279,
+    "groups": [
+      {
+        "wins": "1",
+        "names": 163,
+        "orders": 163,
+        "medianQuotes": 36,
+        "medianMad": 49435.2
+      },
+      {
+        "wins": "2–4",
+        "names": 75,
+        "orders": 194,
+        "medianQuotes": 35.0,
+        "medianMad": 36759.12
+      },
+      {
+        "wins": "5–9",
+        "names": 19,
+        "orders": 119,
+        "medianQuotes": 38,
+        "medianMad": 38861.86
+      },
+      {
+        "wins": "10+",
+        "names": 8,
+        "orders": 102,
+        "medianQuotes": 36.0,
+        "medianMad": 26398.14
+      }
+    ]
+  }
+}

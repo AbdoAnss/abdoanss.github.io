@@ -13,7 +13,7 @@ interface ProjectListProps {
 }
 
 export function ProjectList({ title, more, less, children }: ProjectListProps) {
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(true)
   const limit = 4
   return (
     <>

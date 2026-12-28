@@ -4,6 +4,7 @@ import { useState } from 'react'
 import snapshot from '@/data/fpl-portfolio-snapshot.json'
 import type { Locale } from '@/lib/i18n'
 import { fplContent } from './content'
+import styles from './Fpl.module.css'
 
 const metrics = ['points', 'ownership', 'xg'] as const
 type Metric = (typeof metrics)[number]
@@ -20,62 +21,48 @@ export function FplRankings({ locale }: { locale: Locale }) {
     value === null ? '—' : numbers.format(value) + (metric === 'ownership' ? '%' : '')
 
   return (
-    <div className="grid min-w-0 border-t border-border lg:grid-cols-[0.82fr_1.18fr]">
-      <div className="min-w-0 bg-muted/35 p-5 sm:p-7">
-        <label htmlFor="fpl-ranking-metric" className="mb-2 block text-xs font-medium text-foreground">
-          {text.rank}
-        </label>
+    <div className={styles.rankings}>
+      <label htmlFor="fpl-ranking-metric">
+        {text.rank}
         <select
           id="fpl-ranking-metric"
           value={metric}
-          onChange={(event) => setMetric(event.target.value as Metric)}
-          className="mb-6 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          onChange={event => setMetric(event.target.value as Metric)}
         >
-          {metrics.map((item) => <option key={item} value={item}>{text[item]}</option>)}
+          {metrics.map(item => <option key={item} value={item}>{text[item]}</option>)}
         </select>
-        <ol className="grid gap-3" aria-label={text[metric]}>
-          {players.map((player) => {
-            const value = player[metric]
-            return (
-              <li key={player.name + player.club} className="grid grid-cols-[6rem_minmax(1rem,1fr)_3.5rem] items-center gap-2 text-xs">
-                <span className="min-w-0 truncate font-medium text-foreground" title={player.name}>{player.name}</span>
-                <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-border">
-                  <div className="h-full rounded-full bg-emerald-700 dark:bg-emerald-400" style={{ width: Math.max(0, (value ?? 0) / maxValue * 100) + '%' }} />
+      </label>
+      <table>
+        <caption className="sr-only">{text.snapshot}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{text.player}</th>
+            <th scope="col">{text[metric]}</th>
+            <th scope="col">{text.minutes}</th>
+            <th scope="col" className="max-xs:sr-only">{text.weeks}</th>
+            <th scope="col">{text.price}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {players.map(player => (
+            <tr key={player.name + player.club}>
+              <th scope="row">
+                {player.name}
+                <span className="block text-xs font-normal text-muted-foreground">{player.club}</span>
+              </th>
+              <td>
+                <div className={styles.score}>
+                  <span aria-hidden style={{ width: Math.max(0, (player[metric] ?? 0) / maxValue * 100) + '%' }} />
+                  {displayMetric(player[metric])}
                 </div>
-                <span className="text-right font-mono tabular-nums text-foreground">{displayMetric(value)}</span>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-      <div className="min-w-0 overflow-x-auto border-t border-border lg:border-l lg:border-t-0">
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{text.snapshot}</caption>
-          <thead className="border-b border-border bg-muted/30 text-xs text-muted-foreground">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-medium">{text.player}</th>
-              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right font-medium">{text[metric]}</th>
-              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right font-medium">{text.minutes}</th>
-              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right font-medium">{text.weeks}</th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3 text-right font-medium">{text.price}</th>
+              </td>
+              <td>{numbers.format(player.minutes)}</td>
+              <td className="max-xs:sr-only">{player.weeks}</td>
+              <td>£{numbers.format(player.price)}m</td>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {players.map((player) => (
-              <tr key={player.name + player.club}>
-                <th scope="row" className="px-4 py-2.5 font-medium text-foreground">
-                  {player.name}<span className="block max-w-32 truncate text-xs font-normal text-muted-foreground" title={player.club}>{player.club}</span>
-                </th>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">{displayMetric(player[metric])}</td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">{numbers.format(player.minutes)}</td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">{player.weeks}</td>
-                <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums">£{numbers.format(player.price)}m</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground lg:col-span-2">{text.window}</p>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }

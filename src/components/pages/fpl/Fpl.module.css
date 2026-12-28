@@ -1,0 +1,206 @@
+.heading {
+  color: var(--foreground);
+  font: 500 1.5rem / 1.25 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.explorer, .rankings {
+  --green: #087557;
+  --blue: var(--primary);
+  --pad: clamp(0.75rem, 3vw, 1.25rem);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+:global(.dark) .explorer, :global(.dark) .rankings { --green: #57d5ad; }
+
+.explorer { padding: var(--pad); }
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.explorer select, .rankings select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.25rem;
+  border-radius: 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 0 0.5rem;
+  height: 2.5rem;
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filters label { min-width: 0; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+  color: var(--foreground);
+}
+
+.check input { accent-color: var(--primary); width: 1rem; height: 1rem; }
+
+.plot {
+  position: relative;
+  height: clamp(12rem, 37vw, 16rem);
+  margin: 0.625rem 1.125rem 2.25rem 2.125rem;
+  font: 0.72rem var(--font-geist-mono), monospace;
+}
+
+.plot svg { overflow: visible; cursor: crosshair; }
+.plot text { fill: currentColor; }
+.plot > span { position: absolute; top: calc(100% + 0.4rem); transform: translateX(-50%); }
+.explorer [data-side="0"] { --tone: var(--blue); }
+.explorer [data-side="1"] { --tone: var(--green); }
+.plot circle { fill: var(--tone); opacity: 0.63; }
+.plot circle:hover { opacity: 1; }
+.plot .selected {
+  fill: var(--foreground);
+  stroke: var(--background);
+  stroke-width: 2;
+  opacity: 1;
+  pointer-events: none;
+}
+.plot .playerName {
+  fill: var(--foreground);
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.medians {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.medians strong { color: var(--foreground); font-size: 1.125rem; white-space: nowrap; }
+.legend { font-weight: 600; color: var(--tone); }
+.legend::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 0.375rem;
+}
+
+.inspector {
+  margin: 1rem calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  padding: 0.875rem var(--pad);
+  background: color-mix(in srgb, var(--primary) 4%, var(--background));
+  border-top: 1px solid var(--border);
+}
+
+.inspector dl { margin-top: 0.75rem; }
+
+.stages {
+  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: linear-gradient(var(--border), var(--border)) center 1.875rem / 75% 2px no-repeat;
+}
+
+.stages label {
+  cursor: pointer;
+  padding: 0.5rem 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  font-size: clamp(0.6875rem, 2.8vw, 0.875rem);
+  color: var(--foreground);
+  font-weight: 500;
+  text-align: center;
+}
+
+.stages svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.625rem;
+  border-radius: 0.65rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.stages label:has(:checked) svg { background: var(--primary); color: var(--primary-foreground); }
+.stages label:focus-within svg { outline: 2px solid var(--primary); outline-offset: 3px; }
+.stages label:hover svg { border-color: var(--primary); }
+
+.rankings > label {
+  padding: 0.75rem var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rankings select { width: auto; max-width: 70%; margin: 0; }
+.rankings table { width: 100%; }
+.rankings th, .rankings td { padding: 0.625rem 0.5rem; text-align: right; border-top: 1px solid var(--border); }
+.rankings th { font-weight: 500; }
+.rankings th:first-child { padding-left: var(--pad); text-align: left; }
+.rankings tr > :last-child { padding-right: var(--pad); }
+.rankings thead { background: var(--muted); font-size: 0.75rem; }
+.rankings tbody { color: var(--foreground); }
+.rankings td { white-space: nowrap; font-family: var(--font-geist-mono), monospace; }
+.rankings td:nth-child(2) { width: 35%; }
+.score { position: relative; padding: 0.2rem 0.375rem; isolation: isolate; }
+.score span {
+  z-index: -1;
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  border-left: 2px solid var(--green);
+  border-radius: 0 0.25rem 0.25rem 0;
+}
+
+@media (max-width: 40rem) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .check { grid-column: span 2; }
+  .filters select { font-size: var(--text-xs); padding-left: 0.25rem; }
+  .rankings td:nth-child(2) { width: auto; }
+  .rankings th, .rankings td { padding-inline: 0.25rem; }
+}
+@media (max-width: 30rem) {
+  .rankings { --pad: 0.5rem; font-size: 0.75rem; }
+  .rankings thead { font-size: 0.6875rem; }
+  .rankings th { overflow-wrap: anywhere; }
+  .medians { gap: 0.5rem; }
+  .inspector dl { display: grid; grid-template-columns: repeat(3, auto); }
+}
+@media (max-width: 24rem) {
+  .filters { grid-template-columns: 1fr; }
+  .check { grid-column: auto; }
+  .filters select { font-size: var(--text-sm); }
+  .inspector dl { column-gap: 0.5rem; }
+  .inspector dl div:last-child { grid-column: span 2; }
+  .rankings th:nth-child(3), .rankings td:nth-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .score span { transition: width 240ms ease-out; }
+  .plot circle[data-side] { transition: cx 240ms ease-out; }
+  .stages svg { transition: background-color 200ms; }
+}

@@ -1,87 +1,83 @@
+import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft01Icon, GithubIcon } from '@hugeicons/core-free-icons'
+import { FiArrowLeft, FiArrowUpRight, FiGithub } from 'react-icons/fi'
 import { Container } from '@/components/layout/Container'
-import { buttonVariants } from '@/components/ui/Button'
-import { Icon } from '@/components/ui/Icon'
+import { PageTitle } from '@/components/layout/PageTitle'
 import snapshot from '@/data/fpl-portfolio-snapshot.json'
-import { getLocalizedPath, type Locale } from '@/lib/i18n'
+import { getDictionary, getLocalizedPath, type Locale } from '@/lib/i18n'
+import { Technology } from '../home/Technology'
+import { FplPipeline } from './FplPipeline'
 import { FplRankings } from './FplRankings'
+import { PlayerComparison } from './PlayerComparison'
 import { fplContent } from './content'
+import styles from './Fpl.module.css'
+
+const repository = 'https://github.com/AbdoAnss/fpl-data-platform'
 
 export function FplPortfolio({ locale = 'en' }: { locale?: Locale }) {
   const text = fplContent[locale]
-  const numbers = new Intl.NumberFormat(locale)
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
-  const coverage = snapshot.historyPlayers / snapshot.rosterPlayers * 100
+  const dict = getDictionary(locale).projects
 
   return (
-    <Container variant="wide" lang={locale} className="max-w-5xl">
-      <Link href={getLocalizedPath('/', locale)} className="inline-flex items-center gap-2 text-sm hover:text-foreground">
-        <Icon icon={ArrowLeft01Icon} className="size-4" />
-        {text.back}
+    <Container lang={locale}>
+      <Link className="text-action" href={getLocalizedPath('/', locale) + '#projects'}>
+        <FiArrowLeft aria-hidden />{dict.title}
       </Link>
-
-      <header className="mb-8 mt-7 grid items-end gap-5 sm:grid-cols-[1fr_auto] sm:gap-8">
-        <div>
-          <h1 className="max-w-2xl text-balance font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            {text.title}
-          </h1>
-          <p className="mt-4 max-w-2xl leading-relaxed">{text.description}</p>
-        </div>
-        <a href="https://github.com/AbdoAnss/fpl-data-platform" className={buttonVariants({ variant: 'outline' })}>
-          <Icon icon={GithubIcon} className="size-4" />
-          {text.code}
-        </a>
-      </header>
-
-      <section aria-labelledby="fpl-demo" className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-5 sm:px-7">
-          <div>
-            <h2 id="fpl-demo" className="text-lg font-semibold text-foreground">{text.snapshot}</h2>
-            <p className="mt-1 text-sm">{text.snapshotNote}</p>
+      <article className="mt-7 max-w-[68ch] space-y-8">
+        <header>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Image src="/art/fpl-data-platform.webp" alt="" width={52} height={52} className="size-11 shrink-0 sm:size-13" />
+            <PageTitle className="pt-1">{text.title}</PageTitle>
           </div>
-          <time dateTime={snapshot.observedAt} className="text-xs font-mono text-muted-foreground">
-            {snapshot.season} · {date.format(new Date(snapshot.observedAt))}
-          </time>
-        </div>
-        <dl className="grid grid-cols-3 border-t border-border">
-          {([
-            [text.roster, snapshot.rosterPlayers],
-            [text.history, snapshot.historyPlayers],
-            [text.appearances, snapshot.appearancePlayers],
-          ] as const).map(([label, value], index) => (
-            <div key={label} className="border-r border-border px-3 py-4 last:border-r-0 sm:px-7">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-foreground sm:text-3xl">{numbers.format(value)}</dd>
-              {index === 1 && (
-                <div
-                  role="progressbar"
-                  aria-label={text.history}
-                  aria-valuenow={value}
-                  aria-valuemin={0}
-                  aria-valuemax={snapshot.rosterPlayers}
-                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-border"
-                >
-                  <div aria-hidden="true" className="h-full rounded-full bg-emerald-700 dark:bg-emerald-400" style={{ width: coverage + '%' }} />
-                </div>
-              )}
-            </div>
-          ))}
-        </dl>
-        <FplRankings locale={locale} />
-      </section>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {['Go', 'Airflow', 'PySpark', 'Delta Lake', 'dbt', 'Databricks'].map(tag => (
+              <li key={tag}><Technology name={tag} /></li>
+            ))}
+          </ul>
+          <p className="mt-5 border-t pt-6 text-[1.0625rem] leading-relaxed text-pretty text-foreground">
+            {text.description}
+          </p>
+        </header>
 
-      <section aria-labelledby="fpl-pipeline" className="mt-10 border-t border-border pt-6">
-        <h2 id="fpl-pipeline" className="text-lg font-semibold text-foreground">{text.pipeline}</h2>
-        <ol className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-          {text.layers.map(([title, body]) => (
-            <li key={title} className="border-l-2 border-emerald-700/50 pl-4 dark:border-emerald-400/60">
-              <h3 className="font-medium text-foreground">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section id="fpl-comparison" aria-labelledby="fpl-question">
+          <h2 id="fpl-question" className={styles.heading}>{text.question}</h2>
+          <p className="mt-1.5 text-pretty">{text.intro}</p>
+          <p className="mt-2 text-pretty">{text.prompt}</p>
+          <PlayerComparison locale={locale} />
+          <p className="mt-2 text-xs text-pretty">{text.scope}</p>
+        </section>
+
+        <section className="space-y-2 text-pretty">
+          <h2 className={styles.heading}>{text.finding}</h2>
+          <p>{text.result}</p>
+          <p>{text.limit}</p>
+        </section>
+
+        <FplPipeline locale={locale} repository={repository} />
+
+        <section id="fpl-demo" aria-labelledby="fpl-form">
+          <h2 id="fpl-form" className={styles.heading}>{text.snapshot}</h2>
+          <p className="mt-1.5 text-pretty">{text.snapshotNote}</p>
+          <p className="mt-3 text-xs font-medium">
+            <time dateTime={snapshot.observedAt}>
+              {snapshot.season} · {new Date(snapshot.observedAt).toLocaleDateString(locale, { dateStyle: 'long', timeZone: 'UTC' })}
+            </time>
+          </p>
+          <FplRankings locale={locale} />
+          <p className="mt-2 text-xs leading-relaxed text-pretty">
+            {text.window} {text.coverage(snapshot.rosterPlayers, snapshot.historyPlayers, snapshot.appearancePlayers)}
+          </p>
+        </section>
+
+        <footer className="flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-foreground">
+          <a className="text-action" href={repository}>
+            <FiGithub aria-hidden />{dict.source}<FiArrowUpRight aria-hidden />
+          </a>
+          <Link className="text-action" href={getLocalizedPath('/projects/go-fantasy-pl', locale)}>
+            {text.sdk}<FiArrowUpRight aria-hidden />
+          </Link>
+        </footer>
+      </article>
     </Container>
   )
 }
