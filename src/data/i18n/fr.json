@@ -20,6 +20,11 @@
     "availability": "Disponible pour de nouveaux projets",
     "email": "M’écrire"
   },
+  "certifications": {
+    "title": "Certifications",
+    "verify": "Vérifier auprès d’Oracle",
+    "exam": "Examen"
+  },
   "tech_stack": {
     "title": "Compétences et outils",
     "backend": [

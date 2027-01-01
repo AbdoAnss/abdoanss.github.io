@@ -1,4 +1,5 @@
 import { Home } from '@/components/pages/home/Home'
+import { certifications } from '@/data/certifications'
 import links from '@/data/links.json'
 import siteMetadata from '@/data/metadata.json'
 import type { Metadata } from 'next'
@@ -20,6 +21,13 @@ const profilePageSchema = {
     identifier: siteUrl,
     description: siteMetadata.description,
     url: siteUrl,
+    hasCredential: certifications.map(cert => ({
+      '@type': 'EducationalOccupationalCredential',
+      name: cert.name,
+      url: 'url' in cert ? cert.url : undefined,
+      credentialCategory: 'Certification',
+      recognizedBy: { '@type': 'Organization', name: cert.issuer },
+    })),
     homeLocation: {
       '@type': 'Place',
       name: 'Paris, France',

@@ -1,4 +1,5 @@
 import { getDictionary, type Locale } from '@/lib/i18n'
+import { HomeCertifications } from './HomeCertifications'
 import { HomeSocials } from './HomeSocials'
 
 export function HomeHero({ locale }: { locale: Locale }) {
@@ -19,6 +20,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
         <span className="text-foreground">{hero.role}</span> {hero.intro}
       </p>
       <HomeSocials locale={locale} />
+      <HomeCertifications locale={locale} />
     </section>
   )
 }

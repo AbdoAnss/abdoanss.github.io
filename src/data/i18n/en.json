@@ -20,6 +20,11 @@
     "availability": "Available for work",
     "email": "Email me"
   },
+  "certifications": {
+    "title": "Certifications",
+    "verify": "Verify with Oracle",
+    "exam": "Exam"
+  },
   "tech_stack": {
     "title": "Skills & tools",
     "backend": [

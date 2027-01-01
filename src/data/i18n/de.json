@@ -20,6 +20,11 @@
     "availability": "Offen für neue Projekte",
     "email": "E-Mail"
   },
+  "certifications": {
+    "title": "Zertifizierungen",
+    "verify": "Bei Oracle prüfen",
+    "exam": "Prüfung"
+  },
   "tech_stack": {
     "title": "Kenntnisse und Tools",
     "backend": [
